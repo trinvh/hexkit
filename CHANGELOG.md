@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Each release is also published at <https://github.com/trinvh/hexkit/releases>
 with platform installers and a standalone `hexkit` CLI archive attached.
 
+## [0.3.6] - 2026-06-17
+
+### Added
+
+- **Find & replace in editors.** Press **Cmd/Ctrl+F** in any input or output
+  pane to open a search panel with **match case**, **regexp**, and **by word**
+  toggles. Input panes also get replace (replace / replace all); read-only
+  output panes are find-only. The panel is also reachable from the editor's
+  right-click menu (**Find / Replace…**).
+
 ## [0.3.5] - 2026-06-12
 
 ### Added
@@ -336,6 +346,7 @@ desktop app, the headless `hexkit` CLI, and `hexkit://` deep links.
 - Strict TypeScript (`noUnusedLocals`), Clippy with `-D warnings`,
   Vitest + Testing Library for the frontend.
 
+[0.3.6]: https://github.com/trinvh/hexkit/releases/tag/v0.3.6
 [0.3.5]: https://github.com/trinvh/hexkit/releases/tag/v0.3.5
 [0.3.4]: https://github.com/trinvh/hexkit/releases/tag/v0.3.4
 [0.3.3]: https://github.com/trinvh/hexkit/releases/tag/v0.3.3
