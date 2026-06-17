@@ -3,8 +3,9 @@ import CodeMirror from "@uiw/react-codemirror";
 import { EditorView } from "@codemirror/view";
 import type { Extension } from "@codemirror/state";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { openSearchPanel, search } from "@codemirror/search";
 import { tags as t } from "@lezer/highlight";
-import { ClipboardPaste, Copy, Eraser, Scissors, TextSelect } from "lucide-react";
+import { ClipboardPaste, Copy, Eraser, Scissors, Search, TextSelect } from "lucide-react";
 import { isLargeText } from "../../lib/largeText";
 import { Menu, type MenuItem } from "./Menu";
 import {
@@ -39,6 +40,70 @@ const baseTheme = EditorView.theme({
     backgroundColor: "color-mix(in oklch, var(--accent) 22%, transparent)",
   },
   ".cm-placeholder": { color: "var(--fg-subtle)" },
+  // Find / replace panel (Cmd+F) — themed to match the app instead of the
+  // default light CodeMirror look. The panel omits replace fields for
+  // read-only (output) editors automatically.
+  ".cm-panels": {
+    backgroundColor: "var(--surface-2)",
+    color: "var(--fg)",
+  },
+  ".cm-panels.cm-panels-top": { borderBottom: "1px solid var(--border)" },
+  ".cm-panels.cm-panels-bottom": { borderTop: "1px solid var(--border)" },
+  ".cm-search": {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "6px",
+    padding: "8px 28px 8px 10px",
+  },
+  ".cm-search .cm-textfield": {
+    backgroundColor: "var(--surface)",
+    color: "var(--fg)",
+    border: "1px solid var(--border-strong)",
+    borderRadius: "6px",
+    padding: "3px 8px",
+    fontFamily: "var(--font-mono)",
+    fontSize: "12px",
+  },
+  ".cm-search .cm-textfield:focus": {
+    outline: "none",
+    borderColor: "var(--accent)",
+  },
+  ".cm-search .cm-button": {
+    backgroundColor: "var(--surface)",
+    backgroundImage: "none",
+    color: "var(--fg-muted)",
+    border: "1px solid var(--border)",
+    borderRadius: "6px",
+    padding: "3px 10px",
+    fontSize: "12px",
+    cursor: "pointer",
+  },
+  ".cm-search .cm-button:hover": {
+    backgroundColor: "var(--surface-2)",
+    color: "var(--fg)",
+  },
+  ".cm-search label": {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "3px",
+    fontSize: "12px",
+    color: "var(--fg-muted)",
+  },
+  ".cm-search input[type=checkbox]": { accentColor: "var(--accent)" },
+  ".cm-search button[name=close]": {
+    position: "absolute",
+    top: "4px",
+    right: "6px",
+    padding: "0 4px",
+    backgroundColor: "transparent",
+    border: "none",
+    color: "var(--fg-subtle)",
+    cursor: "pointer",
+    fontSize: "18px",
+    lineHeight: "1",
+  },
+  ".cm-search button[name=close]:hover": { color: "var(--fg)" },
 });
 
 const highlightStyle = HighlightStyle.define([
@@ -111,8 +176,13 @@ export function CodeEditor({
   }, [language, tooLargeToDecorate]);
 
   const extensions = useMemo<Extension[]>(() => {
-    if (tooLargeToDecorate) return [];
+    // Cmd/Ctrl+F find (with regex toggle); replace is offered too, but the
+    // built-in panel hides the replace row for read-only editors. Kept even
+    // for huge documents — searching plain text stays cheap.
+    const searchExt = search({ top: true });
+    if (tooLargeToDecorate) return [searchExt];
     const ext: Extension[] = [
+      searchExt,
       syntaxHighlighting(highlightStyle),
       EditorView.lineWrapping,
     ];
@@ -131,6 +201,11 @@ export function CodeEditor({
   const hasSelection = view ? !view.state.selection.main.empty : false;
 
   const menuItems: MenuItem[] = [];
+  menuItems.push({
+    label: readOnly ? "Find…" : "Find / Replace…",
+    icon: Search,
+    onSelect: () => view && openSearchPanel(view),
+  });
   if (!readOnly) {
     menuItems.push({
       label: "Cut",
