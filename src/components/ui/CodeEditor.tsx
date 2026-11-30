@@ -251,8 +251,9 @@ export function CodeEditor({
         onCreateEditor={(editorView) => {
           viewRef.current = editorView;
         }}
+        // Only `readOnly`, never `editable={false}`: a non-editable view can't
+        // take focus, so Cmd+F (find) and keyboard selection stop working.
         readOnly={readOnly}
-        editable={!readOnly}
         theme={baseTheme}
         extensions={extensions}
         placeholder={placeholder}
