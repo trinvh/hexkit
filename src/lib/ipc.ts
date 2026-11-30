@@ -1,4 +1,6 @@
-import { invoke } from "@tauri-apps/api/core";
+// Resolved at build time: Tauri IPC on desktop, the wasm worker on web
+// (see the `@transport` alias in vite.config.ts).
+import { runTransport } from "@transport";
 
 /** Mirrors `devtools_core::ToolError` serialized over IPC. */
 export interface ToolError {
@@ -31,5 +33,5 @@ export function runAction<TResult>(
   action: string,
   params: Record<string, unknown>,
 ): Promise<TResult> {
-  return invoke<TResult>("run_action", { action, params });
+  return runTransport<TResult>(action, params);
 }

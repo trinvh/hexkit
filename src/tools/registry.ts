@@ -489,6 +489,8 @@ export const TOOLS: ToolDefinition[] = [
     icon: Send,
     component: HttpClientTool,
     networked: true,
+    desktopOnly:
+      "It sends real HTTP requests from your machine. Browsers block most cross-origin requests, and the web version never makes network calls.",
   },
   {
     id: "json-to-code",

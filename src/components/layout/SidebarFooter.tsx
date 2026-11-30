@@ -6,8 +6,14 @@ import {
   openExternal,
 } from "../../lib/version";
 import { useUpdate } from "../../store/update";
+import { IS_WEB } from "../../lib/platform";
+import { OfflineNotice } from "../web/OfflineNotice";
 
 export function SidebarFooter() {
+  return IS_WEB ? <OfflineNotice /> : <DesktopFooter />;
+}
+
+function DesktopFooter() {
   const result = useUpdate((s) => s.result);
   const updateAvailable = result?.kind === "update-available";
   const upToDate = result?.kind === "up-to-date";

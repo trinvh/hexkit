@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
@@ -10,6 +11,12 @@ export default defineConfig({
   plugins: [react()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    __HEXKIT_WEB__: "false",
+  },
+  resolve: {
+    alias: {
+      "@transport": fileURLToPath(new URL("./src/lib/transport/tauri.ts", import.meta.url)),
+    },
   },
   test: {
     environment: "jsdom",

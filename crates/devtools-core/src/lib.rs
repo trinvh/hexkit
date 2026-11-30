@@ -13,6 +13,7 @@ pub mod chmod;
 pub mod cidr;
 pub mod dockercompose;
 pub mod gzipcodec;
+#[cfg(feature = "full")]
 pub mod htmlmd;
 pub mod pwhash;
 pub mod toml_convert;
@@ -20,6 +21,7 @@ pub mod totp;
 pub mod color;
 pub mod creditcard;
 pub mod cron;
+#[cfg(feature = "full")]
 pub mod css;
 pub mod csvjson;
 pub mod curlcode;
@@ -30,10 +32,12 @@ pub mod escape;
 pub mod hash;
 pub mod hex;
 pub mod html;
+#[cfg(feature = "full")]
 pub mod htmlfmt;
 pub mod httpreq;
 pub mod ids;
 pub mod inspector;
+#[cfg(feature = "full")]
 pub mod js;
 pub mod json;
 pub mod jsoncode;
@@ -44,8 +48,10 @@ pub mod lorem;
 pub mod luhn;
 pub mod markdown;
 pub mod numbase;
+#[cfg(feature = "full")]
 pub mod pgp;
 pub mod php;
+#[cfg(feature = "full")]
 pub mod qr;
 pub mod random;
 pub mod regexp;
@@ -60,6 +66,6 @@ pub mod x509;
 pub mod xml;
 pub mod yaml;
 
-pub use actions::run;
+pub use actions::{namespaces, run};
 pub use deeplink::parse_deep_link;
 pub use error::{ToolError, ToolResult};

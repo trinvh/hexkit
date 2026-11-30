@@ -31,3 +31,7 @@ src-tauri/binaries/
 *.njsproj
 *.sln
 *.sw?
+
+# Browser build: generated wasm modules (make wasm) and the web bundle
+src/wasm/
+dist-web

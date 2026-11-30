@@ -129,7 +129,7 @@ pub fn keygen(user_id: &str, passphrase: &str) -> ToolResult<Keypair> {
 
     let mut encrypt_subkey = SubkeyParamsBuilder::default();
     encrypt_subkey
-        .key_type(KeyType::ECDH(ECCCurve::Curve25519))
+        .key_type(KeyType::ECDH(ECCCurve::Curve25519Legacy))
         .can_sign(false)
         .can_encrypt(EncryptionCaps::Communication)
         .can_authenticate(false);

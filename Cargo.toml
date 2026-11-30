@@ -1,5 +1,5 @@
 [workspace]
-members = ["src-tauri", "crates/devtools-core", "crates/hexkit-cli", "crates/hexkit-mcp"]
+members = ["src-tauri", "crates/devtools-core", "crates/hexkit-cli", "crates/hexkit-mcp", "crates/hexkit-wasm"]
 resolver = "2"
 
 [workspace.package]
@@ -52,7 +52,7 @@ rqrr = "0.10"
 image = "0.25"
 rcgen = "0.14"
 shell-words = "1.1"
-pgp = "0.19"
+pgp = "0.21"
 rand_v08 = { package = "rand", version = "0.8" }
 bs58 = "0.5"
 toml = "0.8"
@@ -71,3 +71,12 @@ axum = "0.8"
 ureq = "2"
 devtools-core = { path = "crates/devtools-core" }
 hexkit-mcp = { path = "crates/hexkit-mcp" }
+
+# Size-optimised profile for the browser build (`make wasm`). Kept separate
+# from `release` so the desktop app and CLI builds are unchanged.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

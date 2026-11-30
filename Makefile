@@ -62,6 +62,30 @@ cli-sidecar: ## Build and stage the CLI sidecar Tauri bundles into the app
 	@cp target/$(HOST_TARGET)/release/hexkit$(SIDECAR_EXT) $(SIDECAR_PATH)
 	@echo "Sidecar staged: $(SIDECAR_PATH)"
 
+## ----- Browser version (see docs/web-version.md) -----
+
+WASM_BINDGEN_VERSION := $(shell grep -A1 '^name = "wasm-bindgen"$$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')
+
+wasm-tools: ## One-time: install the wasm32 target + matching wasm-bindgen-cli
+	rustup target add wasm32-unknown-unknown
+	cargo install wasm-bindgen-cli --version $(WASM_BINDGEN_VERSION) --locked
+	@command -v wasm-opt >/dev/null || echo "Also install binaryen for wasm-opt (macOS: brew install binaryen)"
+
+wasm: ## Build the core + full wasm modules into src/wasm/
+	./scripts/build-wasm.sh
+
+test-wasm: wasm ## Smoke-test the built wasm modules in Node
+	node --test scripts/wasm-smoke.mjs
+
+web-app: wasm ## Run the browser version with a dev server (http://localhost:1420)
+	pnpm vite --mode web
+
+web-bundle: wasm ## Build the browser version for /app/ into dist-web/
+	pnpm tsc && pnpm vite build --mode web --base /app/
+
+web-preview: web-bundle ## Serve dist-web/ locally at http://localhost:4173/app/
+	pnpm vite preview --mode web --base /app/ --outDir dist-web
+
 ## ----- Test -----
 
 test: test-rust test-web ## Run all tests (Rust + frontend)
@@ -129,4 +153,4 @@ help: ## Show this help
 
 .PHONY: install dev web watch build bundle dev-bundle cli cli-sidecar test \
 	test-rust test-web coverage check typecheck lint fmt fmt-check bump \
-	release clean help
+	release clean help wasm-tools wasm test-wasm web-app web-bundle web-preview

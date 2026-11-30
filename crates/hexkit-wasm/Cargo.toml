@@ -1,0 +1,37 @@
+[package]
+name = "hexkit-wasm"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license-file.workspace = true
+description = "WebAssembly build of the Hexkit action dispatcher for the browser version."
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Build with `--features full` for the module that includes the heavy tools.
+# Without it this crate produces the small "core" module the web app loads first.
+full = ["devtools-core/full", "dep:pgp", "pgp/wasm"]
+
+[dependencies]
+# Path dependency (not `workspace = true`) so default features can be turned
+# off here without changing what the desktop crates get.
+devtools-core = { path = "../devtools-core", default-features = false }
+serde_json = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+# wasm32-unknown-unknown has no OS RNG or clock. These features route the
+# three getrandom versions in the dependency graph to `crypto.getRandomValues`
+# and let jiff read the time from JS `Date`. Cargo feature unification applies
+# them to devtools-core's dependencies; native builds never see this crate.
+getrandom_02 = { package = "getrandom", version = "0.2", features = ["js"] }
+getrandom_03 = { package = "getrandom", version = "0.3", features = ["wasm_js"] }
+getrandom_04 = { package = "getrandom", version = "0.4", features = ["wasm_js"] }
+jiff = { workspace = true, features = ["js"] }
+uuid = { workspace = true, features = ["js"] }
+# pgp reads the clock via std::time, which panics on wasm32-unknown-unknown;
+# its `wasm` feature switches to web-time. Only the full module includes pgp.
+pgp = { workspace = true, optional = true }

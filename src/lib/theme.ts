@@ -8,6 +8,8 @@ interface ThemeState {
   resolved: ResolvedTheme;
   setMode: (mode: ThemeMode) => void;
   cycle: () => void;
+  /** Apply a theme for this page load only, without saving it (embed mode). */
+  setUnsaved: (theme: ResolvedTheme) => void;
 }
 
 const STORAGE_KEY = "hexkit.theme";
@@ -55,6 +57,10 @@ export const useTheme = create<ThemeState>()((set, get) => {
       const resolved = resolveTheme(mode);
       applyTheme(resolved);
       set({ mode, resolved });
+    },
+    setUnsaved: (theme) => {
+      applyTheme(theme);
+      set({ mode: theme, resolved: theme });
     },
     cycle: () => {
       const next = MODES[(MODES.indexOf(get().mode) + 1) % MODES.length];

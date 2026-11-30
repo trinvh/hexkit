@@ -7,71 +7,95 @@
 use crate::error::{ToolError, ToolResult};
 use serde_json::Value;
 
-/// Run an action by id with JSON `params`, returning a JSON result.
-///
-/// Returns [`ToolError::InvalidInput`] for unknown actions, ids without a
-/// `<tool>.<verb>` namespace, or params that fail to deserialize. Tool-specific
-/// failures propagate unchanged.
-pub fn run(action: &str, params: Value) -> ToolResult<Value> {
-    let (namespace, _verb) = action
-        .split_once('.')
-        .ok_or_else(|| ToolError::invalid_input(format!("malformed action id: {action}")))?;
+/// Declares the action namespaces once and generates both [`run`] and
+/// [`namespaces`] from that list, so the two can never disagree. Entries marked
+/// `#[cfg(feature = "full")]` exist only in builds with the heavy tools.
+macro_rules! routes {
+    ($($(#[$cfg:meta])* $namespace:literal => $module:ident,)*) => {
+        /// Run an action by id with JSON `params`, returning a JSON result.
+        ///
+        /// Returns [`ToolError::InvalidInput`] for unknown actions, ids without a
+        /// `<tool>.<verb>` namespace, or params that fail to deserialize. Tool-specific
+        /// failures propagate unchanged.
+        pub fn run(action: &str, params: Value) -> ToolResult<Value> {
+            let (namespace, _verb) = action
+                .split_once('.')
+                .ok_or_else(|| ToolError::invalid_input(format!("malformed action id: {action}")))?;
 
-    match namespace {
-        "json" => crate::json::dispatch(action, params),
-        "base64" => crate::base64::dispatch(action, params),
-        "url" => crate::urls::dispatch(action, params),
-        "html" => crate::html::dispatch(action, params),
-        "number" => crate::numbase::dispatch(action, params),
-        "case" => crate::textcase::dispatch(action, params),
-        "time" => crate::unixtime::dispatch(action, params),
-        "hash" => crate::hash::dispatch(action, params),
-        "id" => crate::ids::dispatch(action, params),
-        "diff" => crate::textdiff::dispatch(action, params),
-        "jwt" => crate::jwt::dispatch(action, params),
-        "detect" => crate::detect::dispatch(action, params),
-        "hex" => crate::hex::dispatch(action, params),
-        "escape" => crate::escape::dispatch(action, params),
-        "lines" => crate::lines::dispatch(action, params),
-        "string" => crate::inspector::dispatch(action, params),
-        "random" => crate::random::dispatch(action, params),
-        "lorem" => crate::lorem::dispatch(action, params),
-        "color" => crate::color::dispatch(action, params),
-        "cron" => crate::cron::dispatch(action, params),
-        "yaml" => crate::yaml::dispatch(action, params),
-        "csv" => crate::csvjson::dispatch(action, params),
-        "sql" => crate::sql::dispatch(action, params),
-        "php" => crate::php::dispatch(action, params),
-        "svg" => crate::svg::dispatch(action, params),
-        "jsx" => crate::jsx::dispatch(action, params),
-        "css" => crate::css::dispatch(action, params),
-        "xml" => crate::xml::dispatch(action, params),
-        "js" => crate::js::dispatch(action, params),
-        "htmlfmt" => crate::htmlfmt::dispatch(action, params),
-        "regexp" => crate::regexp::dispatch(action, params),
-        "markdown" => crate::markdown::dispatch(action, params),
-        "x509" => crate::x509::dispatch(action, params),
-        "qr" => crate::qr::dispatch(action, params),
-        "curl" => crate::curlcode::dispatch(action, params),
-        "httpreq" => crate::httpreq::dispatch(action, params),
-        "jsoncode" => crate::jsoncode::dispatch(action, params),
-        "luhn" => crate::luhn::dispatch(action, params),
-        "card" => crate::creditcard::dispatch(action, params),
-        "tlv" => crate::tlv::dispatch(action, params),
-        "pgp" => crate::pgp::dispatch(action, params),
-        "base32" => crate::base32::dispatch(action, params),
-        "base58" => crate::base58::dispatch(action, params),
-        "chmod" => crate::chmod::dispatch(action, params),
-        "toml" => crate::toml_convert::dispatch(action, params),
-        "htmlmd" => crate::htmlmd::dispatch(action, params),
-        "gzip" => crate::gzipcodec::dispatch(action, params),
-        "pwhash" => crate::pwhash::dispatch(action, params),
-        "aes" => crate::aescrypt::dispatch(action, params),
-        "totp" => crate::totp::dispatch(action, params),
-        "cidr" => crate::cidr::dispatch(action, params),
-        "dockerc" => crate::dockercompose::dispatch(action, params),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
-    }
+            match namespace {
+                $($(#[$cfg])* $namespace => crate::$module::dispatch(action, params),)*
+                _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+            }
+        }
+
+        /// Action namespaces (the `<tool>` part of `<tool>.<verb>`) this build can run.
+        ///
+        /// The browser build uses this to decide whether an action needs the
+        /// larger module compiled with the `full` feature.
+        // One push per entry so each can carry its own `#[cfg]`; a `vec![]`
+        // literal can't hold cfg-gated elements.
+        #[allow(clippy::vec_init_then_push)]
+        pub fn namespaces() -> Vec<&'static str> {
+            let mut list = Vec::new();
+            $($(#[$cfg])* list.push($namespace);)*
+            list
+        }
+    };
+}
+
+routes! {
+    "json" => json,
+    "base64" => base64,
+    "url" => urls,
+    "html" => html,
+    "number" => numbase,
+    "case" => textcase,
+    "time" => unixtime,
+    "hash" => hash,
+    "id" => ids,
+    "diff" => textdiff,
+    "jwt" => jwt,
+    "detect" => detect,
+    "hex" => hex,
+    "escape" => escape,
+    "lines" => lines,
+    "string" => inspector,
+    "random" => random,
+    "lorem" => lorem,
+    "color" => color,
+    "cron" => cron,
+    "yaml" => yaml,
+    "csv" => csvjson,
+    "sql" => sql,
+    "php" => php,
+    "svg" => svg,
+    "jsx" => jsx,
+    #[cfg(feature = "full")] "css" => css,
+    "xml" => xml,
+    #[cfg(feature = "full")] "js" => js,
+    #[cfg(feature = "full")] "htmlfmt" => htmlfmt,
+    "regexp" => regexp,
+    "markdown" => markdown,
+    "x509" => x509,
+    #[cfg(feature = "full")] "qr" => qr,
+    "curl" => curlcode,
+    "httpreq" => httpreq,
+    "jsoncode" => jsoncode,
+    "luhn" => luhn,
+    "card" => creditcard,
+    "tlv" => tlv,
+    #[cfg(feature = "full")] "pgp" => pgp,
+    "base32" => base32,
+    "base58" => base58,
+    "chmod" => chmod,
+    "toml" => toml_convert,
+    #[cfg(feature = "full")] "htmlmd" => htmlmd,
+    "gzip" => gzipcodec,
+    "pwhash" => pwhash,
+    "aes" => aescrypt,
+    "totp" => totp,
+    "cidr" => cidr,
+    "dockerc" => dockercompose,
 }
 
 #[cfg(test)]
@@ -114,6 +138,16 @@ mod tests {
         // `indent` is required by json.format.
         let err = run("json.format", json!({ "input": "{}" })).unwrap_err();
         assert!(matches!(err, ToolError::InvalidInput(_)));
+    }
+
+    #[test]
+    fn namespaces_reports_core_and_full_tools() {
+        let list = namespaces();
+        assert!(list.contains(&"json"));
+        assert!(list.contains(&"time"));
+        assert!(list.contains(&"x509"));
+        assert_eq!(list.contains(&"pgp"), cfg!(feature = "full"));
+        assert_eq!(list.contains(&"css"), cfg!(feature = "full"));
     }
 
     #[test]

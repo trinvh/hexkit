@@ -4,6 +4,8 @@ import { useApp } from "../../store/app";
 import { getTool } from "../../tools/registry";
 import { TabContext } from "../../lib/tabContext";
 import type { ToolDefinition } from "../../tools/types";
+import { IS_WEB } from "../../lib/platform";
+import { DesktopOnly } from "../web/DesktopOnly";
 
 export function ToolPane() {
   const activeTabId = useApp((s) => s.activeTabId);
@@ -11,6 +13,8 @@ export function ToolPane() {
   const seedNonce = useApp((s) => s.seedNonce);
   const tool = getTool(activeToolId);
   if (!tool) return null;
+
+  if (IS_WEB && tool.desktopOnly) return <DesktopOnly tool={tool} />;
 
   const Component = tool.component;
   return (

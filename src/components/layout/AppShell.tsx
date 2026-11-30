@@ -13,6 +13,7 @@ import { ViewMenuManager } from "../app/ViewMenuManager";
 import { SettingsManager } from "../app/SettingsManager";
 import { useApp } from "../../store/app";
 import { useTheme } from "../../lib/theme";
+import { IS_WEB } from "../../lib/platform";
 
 export function AppShell() {
   const resolved = useTheme((s) => s.resolved);
@@ -29,18 +30,23 @@ export function AppShell() {
         )}
         {/* CliManager is a headless dialog host — keep it mounted regardless of
             header visibility so the View/CLI menu items still work. */}
-        <CliManager openSignal={cliOpenSignal} />
+        {!IS_WEB && <CliManager openSignal={cliOpenSignal} />}
         <TabBar />
         <main className="min-h-0 flex-1">
           <ToolPane />
         </main>
       </div>
       <CommandPalette />
-      <AppInfoManager />
-      <UpdateCheckManager />
-      <AutoUpdateCheck />
-      <ViewMenuManager />
-      <SettingsManager />
+      {/* Native menu, CLI, update and MCP hosts are desktop-only. */}
+      {!IS_WEB && (
+        <>
+          <AppInfoManager />
+          <UpdateCheckManager />
+          <AutoUpdateCheck />
+          <ViewMenuManager />
+          <SettingsManager />
+        </>
+      )}
       <Toaster theme={resolved} position="bottom-right" closeButton />
     </div>
   );

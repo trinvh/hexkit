@@ -117,6 +117,22 @@ make test         # Rust + frontend test suites
 make check        # typecheck + lint (clippy) + tests + build
 ```
 
+### Browser version
+
+The same Rust core compiled to WebAssembly runs every tool except HTTP Client
+in the browser, still fully offline. The landing site serves it at `/app` and
+embeds single tools on its `/tools/*` pages. Details:
+[`docs/web-version.md`](docs/web-version.md).
+
+```bash
+make wasm-tools   # one-time: wasm32 target + matching wasm-bindgen-cli (also: brew install binaryen)
+make wasm         # build the core + full wasm modules into src/wasm/
+make test-wasm    # smoke-test the wasm modules in Node
+make web-app      # browser version with a dev server
+make web-bundle   # browser version for /app/ into dist-web/
+make web-preview  # serve dist-web/ at http://localhost:4173/app/
+```
+
 ## The `hexkit` CLI
 
 Every tool also runs headless via the `hexkit` binary, over the exact same
@@ -334,13 +350,14 @@ No arguments, no environment, no network — the server only computes locally.
 crates/devtools-core/   Pure, Tauri-independent tool logic (one module per tool)
 crates/hexkit-cli/      Headless `hexkit` binary over the same dispatcher
 crates/hexkit-mcp/      MCP (stdio) server exposing a curated tool subset to agents
+crates/hexkit-wasm/     WebAssembly build of the dispatcher for the browser version
 src-tauri/              Tauri shell (run_action command, clipboard, deep link)
 src/                    React UI (tool registry, shared primitives, per-tool views)
 ```
 
 Every tool exposes a uniform `run(action, params) -> Result<Value, ToolError>`
-function. The desktop app, the CLI, and `hexkit://` deep links all route through
-the same dispatcher, so behavior is identical everywhere.
+function. The desktop app, the CLI, `hexkit://` deep links and the browser version all
+route through the same dispatcher, so behavior is identical everywhere.
 
 ## Tech stack
 

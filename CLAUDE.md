@@ -31,6 +31,9 @@ When working across them:
 - **The CLI surface is also part of that contract.** Inline Raycast
   commands shell out via `hexkit <action> '<json-params>'`; keep that
   signature stable (see `crates/hexkit-cli/src/lib.rs`).
+- **Tool registry ids are a contract too.** The landing site embeds tools
+  from the browser build (`/app?embed=<id>`) via `appTool` in its
+  `src/data.ts`. Rename an id in `src/tools/registry.ts` → update it there.
 - **Brand tokens live in this repo's `src/styles/globals.css`.** The
   landing site mirrors them in its own `src/index.css` `@theme` block —
   keep the two in sync when adjusting the palette.
@@ -45,6 +48,8 @@ crates/devtools-core/   Pure, Tauri-independent logic. One module per tool, each
                         with a `dispatch(action, params) -> ToolResult<Value>` fn.
                         Routed by src/actions.rs `run(action, params)`.
 crates/hexkit-cli/      Headless `hexkit` binary over the same dispatcher.
+crates/hexkit-wasm/     wasm-bindgen build of the dispatcher for the browser
+                        version (core + full modules; see docs/web-version.md).
 src-tauri/              Tauri shell: the single `run_action` command, clipboard,
                         deep link (`hexkit://`). Crate = `hexkit`, lib = `hexkit_lib`.
 src/                    React UI: tool registry, shared primitives, per-tool views.
@@ -57,6 +62,23 @@ Every tool is reachable identically from the desktop app, the CLI, and
 - **Dispatch must propagate with `?`:** `to_value(convert(&p.input)?)`, never
   `to_value(convert(&p.input))` — the latter serializes the `Result` as
   `{"Ok": …}` and the UI silently shows nothing. (This was a real bug.)
+
+## Browser version
+
+`vite --mode web` swaps the `@transport` alias to a Web Worker running the wasm
+build, and sets `IS_WEB` (`src/lib/platform.ts`). Rules:
+
+- A new tool works on web automatically if its Rust code builds for
+  `wasm32-unknown-unknown`. Never call `std::time::SystemTime::now()` (it
+  panics there); use `jiff::Timestamp::now()` / `chrono::Utc::now()`, which
+  read the JS clock. Run `make test-wasm` after adding a dependency.
+- Heavy dependencies go behind devtools-core's `full` feature (module +
+  `routes!` entry gated with `#[cfg(feature = "full")]`) so the first-load
+  core wasm stays small.
+- A tool that can't run in a browser gets `desktopOnly: "<reason>"` in the
+  registry; never drop it from the web build.
+- Desktop-only shell features (CLI, MCP, updates, native menus) are wrapped in
+  `!IS_WEB`.
 
 ## Frontend conventions
 

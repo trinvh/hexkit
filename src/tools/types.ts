@@ -28,6 +28,11 @@ export interface ToolDefinition {
    * about leaving the machine.
    */
   networked?: boolean;
+  /**
+   * Set when the tool can't run in the browser build. The web app still lists
+   * the tool but shows this reason with a desktop download prompt instead.
+   */
+  desktopOnly?: string;
 }
 
 /** Display + grouping order for categories in the sidebar. */

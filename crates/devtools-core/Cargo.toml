@@ -32,11 +32,11 @@ csscolorparser = { workspace = true }
 serde_yaml_ng = { workspace = true }
 csv = { workspace = true }
 sqlformat = { workspace = true }
-malva = { workspace = true }
-markup_fmt = { workspace = true }
-minify-html = { workspace = true }
-lightningcss = { workspace = true }
-minify-js = { workspace = true }
+malva = { workspace = true, optional = true }
+markup_fmt = { workspace = true, optional = true }
+minify-html = { workspace = true, optional = true }
+lightningcss = { workspace = true, optional = true }
+minify-js = { workspace = true, optional = true }
 quick-xml = { workspace = true }
 sxd-document = { workspace = true }
 sxd-xpath = { workspace = true }
@@ -45,21 +45,33 @@ fancy-regex = { workspace = true }
 pulldown-cmark = { workspace = true }
 x509-parser = { workspace = true }
 pem = { workspace = true }
-qrcode = { workspace = true }
-rqrr = { workspace = true }
-image = { workspace = true }
+qrcode = { workspace = true, optional = true }
+rqrr = { workspace = true, optional = true }
+image = { workspace = true, optional = true }
 shell-words = { workspace = true }
-pgp = { workspace = true }
-rand_v08 = { workspace = true }
+pgp = { workspace = true, optional = true }
+rand_v08 = { workspace = true, optional = true }
 bs58 = { workspace = true }
 toml = { workspace = true }
-html2md = { workspace = true }
+html2md = { workspace = true, optional = true }
 flate2 = { workspace = true }
 bcrypt = { workspace = true }
 argon2 = { workspace = true }
 password-hash = { workspace = true }
 aes-gcm = { workspace = true }
 ipnet = { workspace = true }
+
+[features]
+# `full` adds the heavy tools (CSS/HTML/JS formatters, HTML→Markdown, QR,
+# OpenPGP). It is on by default so the desktop app, CLI and MCP server get
+# every tool; the browser build compiles a small core module without it and
+# loads a second, full module only when one of those tools is used.
+default = ["full"]
+full = [
+  "dep:lightningcss", "dep:malva", "dep:markup_fmt", "dep:minify-html",
+  "dep:minify-js", "dep:html2md", "dep:qrcode", "dep:rqrr", "dep:image",
+  "dep:pgp", "dep:rand_v08",
+]
 
 [dev-dependencies]
 rstest = { workspace = true }

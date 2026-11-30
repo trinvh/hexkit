@@ -9,6 +9,7 @@ import { pinMenuItems } from "../../lib/toolMenu";
 import { cn } from "../../lib/cn";
 import { CliStatusBadge } from "../cli/CliStatusBadge";
 import { useCliStatus } from "../../lib/useCliStatus";
+import { IS_WEB } from "../../lib/platform";
 
 type MenuState = { x: number; y: number; items: MenuItem[] };
 
@@ -80,7 +81,7 @@ export function TopBar({ onOpenCli }: TopBarProps) {
           ⌘K
         </kbd>
       </button>
-      <CliStatusBadge state={cliState} onClick={onOpenCli} />
+      {!IS_WEB && <CliStatusBadge state={cliState} onClick={onOpenCli} />}
       <ThemeToggle />
       {menu && (
         <Menu
