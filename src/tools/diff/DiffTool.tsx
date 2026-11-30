@@ -6,6 +6,7 @@ import { useToolState } from "../../lib/toolState";
 import { cn } from "../../lib/cn";
 import { runDiff, DIFF_FORMATS } from "./run";
 import type { DiffFormat } from "./api";
+import { SPLIT_PANES } from "../../lib/splitPanes";
 
 export function DiffTool() {
   const [oldText, setOldText] = useToolState("old", "");
@@ -41,7 +42,7 @@ export function DiffTool() {
         </span>
       </div>
 
-      <div className="grid h-1/2 grid-cols-2 divide-x divide-border border-b border-border">
+      <div className={`${SPLIT_PANES} h-1/2 border-b border-border`}>
         <div className="min-h-0 overflow-hidden">
           <CodeEditor
             value={oldText}

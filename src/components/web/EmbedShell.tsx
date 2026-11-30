@@ -23,7 +23,7 @@ export function EmbedShell({ toolId }: EmbedShellProps) {
   const Component = tool.component;
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-canvas text-fg">
+    <div className="flex h-dvh w-screen flex-col overflow-hidden bg-canvas text-fg">
       <main className="min-h-0 flex-1 overflow-auto">
         {tool.desktopOnly || !Component ? (
           <DesktopOnly tool={tool} />

@@ -1,13 +1,14 @@
 import { CodeEditor } from "../../components/ui/CodeEditor";
 import { useSeed } from "../../lib/seed";
 import { useToolState } from "../../lib/toolState";
+import { SPLIT_PANES } from "../../lib/splitPanes";
 
 export function HtmlPreviewTool() {
   const seed = useSeed();
   const [input, setInput] = useToolState("input", seed.value);
 
   return (
-    <div className="grid h-full grid-cols-2 divide-x divide-border">
+    <div className={`${SPLIT_PANES} h-full`}>
       <div className="min-h-0 overflow-hidden">
         <CodeEditor
           value={input}

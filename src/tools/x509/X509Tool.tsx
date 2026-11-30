@@ -5,6 +5,7 @@ import { useLiveAction } from "../../lib/useLiveAction";
 import { useSeed } from "../../lib/seed";
 import { useToolState } from "../../lib/toolState";
 import { runX509 } from "./run";
+import { SPLIT_PANES } from "../../lib/splitPanes";
 
 // Self-signed sample so the tool has something to chew on out of the box.
 // CN=hexkit.app with SANs for the marketing domain, the `hexkit://` URI
@@ -56,13 +57,13 @@ export function X509Tool() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-3 py-2.5 md:px-4">
         <span className="text-xs uppercase tracking-wider text-fg-subtle">
           X.509 certificate decoder
         </span>
         <InputActions onInput={setInput} sample={SAMPLE} hasInput={input !== ""} />
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-2 divide-x divide-border">
+      <div className={`${SPLIT_PANES} min-h-0 flex-1`}>
         <div className="min-h-0 overflow-hidden">
           <CodeEditor
             value={input}

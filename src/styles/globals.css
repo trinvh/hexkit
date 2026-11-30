@@ -113,3 +113,14 @@
     border-radius: 9999px;
   }
 }
+
+/* iOS Safari zooms into any focused field under 16px, so phones get 16px.
+   Unlayered on purpose: it must beat utilities such as `text-sm`. */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select,
+  .cm-content {
+    font-size: 16px;
+  }
+}

@@ -5,6 +5,7 @@ import { useLiveAction } from "../../lib/useLiveAction";
 import { useSeed } from "../../lib/seed";
 import { useToolState } from "../../lib/toolState";
 import { inspectString } from "./api";
+import { SPLIT_PANES } from "../../lib/splitPanes";
 
 const SAMPLE = "Hello, 世界! 🌍\nThe quick brown fox jumps over the lazy dog.";
 
@@ -21,7 +22,7 @@ export function InspectorTool() {
   ];
 
   return (
-    <div className="grid h-full grid-cols-2 divide-x divide-border">
+    <div className={`${SPLIT_PANES} h-full`}>
       <div className="flex min-h-0 flex-col">
         <div className="flex items-center justify-end border-b border-border px-3 py-2">
           <InputActions

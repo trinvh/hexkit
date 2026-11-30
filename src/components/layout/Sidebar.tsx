@@ -98,7 +98,12 @@ function Section({ title, collapsed, onToggle, action, children }: SectionProps)
 
 type MenuState = { x: number; y: number; items: MenuItem[] };
 
-export function Sidebar() {
+interface SidebarProps {
+  /** Called after a tool is picked, e.g. to close the mobile drawer. */
+  onNavigate?: () => void;
+}
+
+export function Sidebar({ onNavigate }: SidebarProps = {}) {
   const [query, setQuery] = useState("");
   const [menu, setMenu] = useState<MenuState | null>(null);
 
@@ -142,6 +147,11 @@ export function Sidebar() {
     })).filter((group) => group.tools.length > 0);
   }, [query]);
 
+  function selectTool(id: string) {
+    setActiveTool(id);
+    onNavigate?.();
+  }
+
   function openToolMenu(event: MouseEvent, id: string) {
     event.preventDefault();
     setMenu({
@@ -159,7 +169,7 @@ export function Sidebar() {
       items: recentTools.map((tool) => ({
         label: tool.name,
         icon: tool.icon,
-        onSelect: () => setActiveTool(tool.id),
+        onSelect: () => selectTool(tool.id),
       })),
     });
   }
@@ -184,7 +194,7 @@ export function Sidebar() {
               key={tool.id}
               tool={tool}
               active={tool.id === activeToolId}
-              onSelect={() => setActiveTool(tool.id)}
+              onSelect={() => selectTool(tool.id)}
               onContextMenu={(event) => openToolMenu(event, tool.id)}
             />
           ))}
@@ -215,7 +225,7 @@ export function Sidebar() {
               key={tool.id}
               tool={tool}
               active={tool.id === activeToolId}
-              onSelect={() => setActiveTool(tool.id)}
+              onSelect={() => selectTool(tool.id)}
               onContextMenu={(event) => openToolMenu(event, tool.id)}
             />
           ))}
@@ -256,7 +266,7 @@ export function Sidebar() {
                 key={tool.id}
                 tool={tool}
                 active={tool.id === activeToolId}
-                onSelect={() => setActiveTool(tool.id)}
+                onSelect={() => selectTool(tool.id)}
                 onContextMenu={(event) => openToolMenu(event, tool.id)}
               />
             ))}

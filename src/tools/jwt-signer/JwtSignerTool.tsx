@@ -7,6 +7,7 @@ import { useSeed } from "../../lib/seed";
 import { useToolState } from "../../lib/toolState";
 import { JWT_ALGORITHMS, runSign } from "./run";
 import type { JwtAlgorithm } from "./api";
+import { SPLIT_PANES } from "../../lib/splitPanes";
 
 export function JwtSignerTool() {
   const seed = useSeed();
@@ -22,7 +23,7 @@ export function JwtSignerTool() {
   );
 
   return (
-    <div className="grid h-full grid-cols-2 divide-x divide-border">
+    <div className={`${SPLIT_PANES} h-full`}>
       <div className="flex min-h-0 flex-col">
         <div className="flex items-center justify-between border-b border-border px-4 py-2">
           <span className="text-xs font-medium uppercase tracking-wider text-fg-subtle">

@@ -8,6 +8,7 @@ import { useLiveAction } from "../../lib/useLiveAction";
 import { useSeed } from "../../lib/seed";
 import { useToolState } from "../../lib/toolState";
 import { runRegexp, runReplace } from "./run";
+import { SPLIT_PANES } from "../../lib/splitPanes";
 
 const FLAGS = [
   { key: "i", label: "i" },
@@ -106,7 +107,7 @@ export function RegexpTool() {
         </div>
       )}
 
-      <div className="grid min-h-0 flex-1 grid-cols-2 divide-x divide-border">
+      <div className={`${SPLIT_PANES} min-h-0 flex-1`}>
         <div className="min-h-0 overflow-hidden">
           <CodeEditor
             value={text}

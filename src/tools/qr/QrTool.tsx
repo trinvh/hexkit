@@ -9,6 +9,7 @@ import { useToolState } from "../../lib/toolState";
 import { errorMessage } from "../../lib/ipc";
 import { readFileAsDataUrl } from "../../lib/file";
 import { qrGenerate, qrRead } from "./api";
+import { SPLIT_PANES } from "../../lib/splitPanes";
 
 export function QrTool() {
   const seed = useSeed();
@@ -35,7 +36,7 @@ export function QrTool() {
   }
 
   return (
-    <div className="grid h-full grid-cols-2 divide-x divide-border">
+    <div className={`${SPLIT_PANES} h-full`}>
       <section className="flex min-h-0 flex-col gap-4 overflow-auto p-4">
         <h2 className="text-xs font-medium uppercase tracking-wider text-fg-subtle">
           Generate

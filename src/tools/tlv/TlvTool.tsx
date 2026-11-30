@@ -27,7 +27,7 @@ export function TlvTool() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-3 py-2.5 md:px-4">
         <div className="flex items-center gap-3">
           <span className="text-xs uppercase tracking-wider text-fg-subtle">
             BER-TLV decoder

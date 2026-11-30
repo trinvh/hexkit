@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Toaster } from "sonner";
 import { Sidebar } from "./Sidebar";
+import { MobileNav } from "./MobileNav";
 import { TopBar } from "./TopBar";
 import { TabBar } from "./TabBar";
 import { ToolPane } from "./ToolPane";
@@ -20,13 +21,24 @@ export function AppShell() {
   const sidebarVisible = useApp((s) => s.sidebarVisible);
   const headerVisible = useApp((s) => s.headerVisible);
   const [cliOpenSignal, setCliOpenSignal] = useState(0);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-canvas text-fg">
-      {sidebarVisible && <Sidebar />}
+    // h-dvh, not h-screen: on mobile browsers 100vh sits under the URL bar.
+    <div className="flex h-dvh w-screen overflow-hidden bg-canvas text-fg">
+      {sidebarVisible && (
+        <div className="hidden h-full md:flex">
+          <Sidebar />
+        </div>
+      )}
+      <MobileNav open={mobileNavOpen} onClose={closeMobileNav} />
       <div className="flex min-w-0 flex-1 flex-col">
         {headerVisible && (
-          <TopBar onOpenCli={() => setCliOpenSignal((n) => n + 1)} />
+          <TopBar
+            onOpenCli={() => setCliOpenSignal((n) => n + 1)}
+            onOpenNav={() => setMobileNavOpen(true)}
+          />
         )}
         {/* CliManager is a headless dialog host — keep it mounted regardless of
             header visibility so the View/CLI menu items still work. */}

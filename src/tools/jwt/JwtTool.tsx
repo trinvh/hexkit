@@ -9,6 +9,7 @@ import { useToolState } from "../../lib/toolState";
 import { cn } from "../../lib/cn";
 import { runJwt, runVerify } from "./run";
 import { humanizeClaims, algorithmOf } from "./claims";
+import { SPLIT_PANES } from "../../lib/splitPanes";
 
 function Section({
   title,
@@ -52,7 +53,7 @@ export function JwtTool() {
   const algorithm = data ? algorithmOf(data.header) : null;
 
   return (
-    <div className="grid h-full grid-cols-2 divide-x divide-border">
+    <div className={`${SPLIT_PANES} h-full`}>
       <div className="flex min-h-0 flex-col">
         <div className="flex items-center justify-between border-b border-border px-4 py-2">
           <span className="text-xs font-medium uppercase tracking-wider text-fg-subtle">
