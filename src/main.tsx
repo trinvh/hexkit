@@ -5,7 +5,7 @@ import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "./styles/globals.css";
 import { IS_WEB } from "./lib/platform";
-import { parseWebLaunch } from "./lib/webLaunch";
+import { embedSeed, parseWebLaunch } from "./lib/webLaunch";
 import { useTheme } from "./lib/theme";
 import { useApp } from "./store/app";
 import { EmbedShell } from "./components/web/EmbedShell";
@@ -22,6 +22,10 @@ if (!IS_WEB) {
 }
 if (launch.theme) useTheme.getState().setUnsaved(launch.theme);
 if (launch.tool) useApp.getState().setActiveTool(launch.tool);
+if (launch.embed) {
+  const value = embedSeed(launch.embed, Date.now());
+  if (value !== undefined) useApp.setState({ seed: { value } });
+}
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>

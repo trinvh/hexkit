@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseWebLaunch } from "./webLaunch";
+import { embedSeed, parseWebLaunch } from "./webLaunch";
 
 describe("parseWebLaunch", () => {
   it("reads embed, tool and theme", () => {
@@ -21,5 +21,15 @@ describe("parseWebLaunch", () => {
 
   it("returns nothing for an empty query", () => {
     expect(parseWebLaunch("")).toEqual({ embed: undefined, tool: undefined, theme: undefined });
+  });
+});
+
+describe("embedSeed", () => {
+  it("starts the embedded timestamp tool at the current Unix time", () => {
+    expect(embedSeed("unix-time", Date.UTC(2026, 10, 30, 12, 0, 0, 999))).toBe("1796040000");
+  });
+
+  it("leaves other tools empty", () => {
+    expect(embedSeed("json-format", Date.now())).toBeUndefined();
   });
 });

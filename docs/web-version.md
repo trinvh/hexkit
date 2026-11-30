@@ -167,8 +167,6 @@ Cloudflare).
 
 - Phone-width layout not verified (the app UI is desktop-first; the embed is a
   fixed 600 px box with internal scroll).
-- The embedded timestamp tool starts empty; seeding "now" for embeds would show
-  value immediately.
 - Lighthouse on the deployed site (local numbers aren't representative of
   real network conditions for the 1 MB core wasm).
 

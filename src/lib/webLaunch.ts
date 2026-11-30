@@ -22,3 +22,13 @@ export function parseWebLaunch(search: string): WebLaunch {
     theme: theme === "dark" || theme === "light" ? theme : undefined,
   };
 }
+
+/**
+ * Initial input for an embedded tool, so visitors to its landing page see a
+ * result straight away instead of an empty form. Applied through the store's
+ * one-shot seed, the same path smart-detect uses.
+ */
+export function embedSeed(toolId: string, nowMs: number): string | undefined {
+  if (toolId === "unix-time") return String(Math.floor(nowMs / 1000));
+  return undefined;
+}

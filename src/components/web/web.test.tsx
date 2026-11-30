@@ -4,6 +4,7 @@ import { useApp } from "../../store/app";
 
 // Render as the browser build.
 vi.mock("../../lib/platform", () => ({ IS_WEB: true }));
+vi.mock("@tauri-apps/api/core", () => ({ invoke: () => new Promise(() => {}) }));
 vi.mock("../ui/CodeEditor", () => ({
   CodeEditor: ({ ariaLabel }: { ariaLabel?: string }) => (
     <div data-testid="code-editor" aria-label={ariaLabel} />
@@ -42,5 +43,11 @@ describe("web build", () => {
       "href",
       `${import.meta.env.BASE_URL}?tool=json-format`,
     );
+  });
+
+  it("shows a seeded value in the embedded timestamp tool", async () => {
+    useApp.setState({ seed: { value: "1796040000" } });
+    render(<EmbedShell toolId="unix-time" />);
+    expect(await screen.findByDisplayValue("1796040000")).toBeInTheDocument();
   });
 });
