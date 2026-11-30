@@ -57,6 +57,11 @@ describe("toolIdForAction", () => {
     expect(toolIdForAction("url.parse")).toBe("url-parser");
   });
 
+  it("routes x509 generate to the generator and decode to the decoder", () => {
+    expect(toolIdForAction("x509.generate")).toBe("x509-generator");
+    expect(toolIdForAction("x509.decode")).toBe("x509-decoder");
+  });
+
   it("returns undefined for unknown namespaces", () => {
     expect(toolIdForAction("mystery.thing")).toBeUndefined();
   });

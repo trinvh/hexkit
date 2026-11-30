@@ -93,16 +93,16 @@ src/lib/ipc.ts  runAction()  →  "@transport" alias, picked at build time
 
 ## Which tools work on web
 
-All 64 registered tools except HTTP Client. Six of them (CSS/HTML/JS
+All 65 registered tools except HTTP Client. Six of them (CSS/HTML/JS
 formatters, HTML→Markdown, QR generate/read, the seven PGP tools) load the
 full module on first use; everything else uses the core module.
 
-Not available anywhere yet: a **self-signed certificate generator**. The landing
-page `/tools/self-signed-certificate-generator` (a top-3 page by impressions)
-describes one, but devtools-core only decodes X.509. That page gets no embed
-for now and keeps its current copy. Follow-up: add `x509.generate` (rcgen, which
-needs `ring` → clang with a wasm32 target for the browser build) and fix the
-page copy in the meantime.
+The **self-signed certificate generator** (`x509.generate`, tool
+`x509-generator`) was added for the landing page
+`/tools/self-signed-certificate-generator`, which described a tool the app
+didn't have. It uses rcgen without its `ring` backend: keys come from p256,
+ed25519-dalek and rsa (pure Rust) and are signed through rcgen's `SigningKey`
+trait, so it builds for wasm32 and sits in the core module (+174 KB gzip).
 
 ## Landing integration (`../hexkit-devutils-landing`)
 
@@ -133,8 +133,8 @@ page copy in the meantime.
 | --- | --- | --- |
 | landing page JS/CSS | unchanged | always |
 | web app shell + tool chunk | ≤ 250 KB | after `load`, inside the iframe |
-| `hexkit_core.wasm` | ≤ 1.1 MB | on the first tool action |
-| `hexkit_full.wasm` | ≤ 3.0 MB | only for the six heavy tools |
+| `hexkit_core.wasm` | ≤ 1.1 MB (now 1.10 MiB) | on the first tool action |
+| `hexkit_full.wasm` | ≤ 3.0 MB (now 2.81 MiB) | only for the six heavy tools |
 
 All are content-hashed and cacheable forever, so a visitor who opens a second
 tool page downloads nothing new.
@@ -172,7 +172,6 @@ Cloudflare).
 - Lighthouse on the deployed site (local numbers aren't representative of
   real network conditions for the 1 MB core wasm).
 
-- Self-signed certificate generator (see above).
 - Further core-module trimming (jiff tzdata + regex Unicode tables are most of
   the remaining `.rodata`).
 - Raycast extension: no changes; the web app adds no action ids.

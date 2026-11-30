@@ -50,7 +50,13 @@ pem = "3"
 qrcode = { version = "0.14", default-features = false, features = ["image", "svg"] }
 rqrr = "0.10"
 image = "0.25"
-rcgen = "0.14"
+# Without the ring backend, so the generator builds for wasm32; keys are signed
+# through rcgen's SigningKey trait with the pure-Rust crates below.
+rcgen = { version = "0.14", default-features = false, features = ["pem"] }
+p256 = { version = "0.14", features = ["pem"] }
+ed25519-dalek = { version = "3", features = ["pem", "rand_core"] }
+rsa = { version = "0.10", features = ["pkcs1v15"] }
+time = "0.3"
 shell-words = "1.1"
 pgp = "0.21"
 rand_v08 = { package = "rand", version = "0.8" }

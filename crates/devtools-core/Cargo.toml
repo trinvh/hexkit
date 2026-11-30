@@ -60,6 +60,12 @@ argon2 = { workspace = true }
 password-hash = { workspace = true }
 aes-gcm = { workspace = true }
 ipnet = { workspace = true }
+rcgen = { workspace = true }
+p256 = { workspace = true }
+ed25519-dalek = { workspace = true }
+rsa = { workspace = true }
+time = { workspace = true }
+signature = "3"
 
 [features]
 # `full` adds the heavy tools (CSS/HTML/JS formatters, HTML→Markdown, QR,
@@ -75,4 +81,5 @@ full = [
 
 [dev-dependencies]
 rstest = { workspace = true }
-rcgen = { workspace = true }
+# Tests check generated certificates' signatures (native only; uses ring).
+x509-parser = { workspace = true, features = ["verify"] }

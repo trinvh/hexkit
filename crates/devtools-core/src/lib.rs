@@ -63,6 +63,7 @@ pub mod tlv;
 pub mod unixtime;
 pub mod urls;
 pub mod x509;
+pub mod x509gen;
 pub mod xml;
 pub mod yaml;
 

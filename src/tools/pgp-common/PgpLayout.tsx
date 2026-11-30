@@ -24,12 +24,16 @@ export function PgpLayout({ title, actions, form, output }: PgpLayoutProps) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
-        <span className="text-xs uppercase tracking-wider text-fg-subtle">{title}</span>
+        <span className="text-xs uppercase tracking-wider text-fg-subtle">
+          {title}
+        </span>
         <div className="flex items-center gap-2">{actions}</div>
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-2 divide-x divide-border">
-        <div className="min-h-0 overflow-auto p-4">{form}</div>
-        <div className="min-h-0 overflow-auto p-4">{output}</div>
+      {/* Side by side from md up; stacked and scrolling as one below that
+          (narrow windows and the landing-page embeds on phones). */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 divide-y divide-border overflow-auto md:grid-cols-2 md:divide-x md:divide-y-0 md:overflow-hidden">
+        <div className="p-4 md:min-h-0 md:overflow-auto">{form}</div>
+        <div className="p-4 md:min-h-0 md:overflow-auto">{output}</div>
       </div>
     </div>
   );

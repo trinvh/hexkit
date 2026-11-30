@@ -67,6 +67,15 @@ test("x509.decode parses the sample certificate the UI ships", () => {
   assert.ok(info.not_after);
 });
 
+test("x509.generate makes a self-signed cert the decoder reads back", () => {
+  for (const key of ["ecdsa-p256", "ed25519", "rsa-2048"]) {
+    const out = core.run("x509.generate", { common_name: "localhost", sans: ["127.0.0.1"], key });
+    assert.match(out.private_key, /^-----BEGIN PRIVATE KEY-----/);
+    const info = core.run("x509.decode", { input: out.certificate });
+    assert.equal(info.subject, "CN=localhost");
+  }
+});
+
 test("errors come back as {kind, message}, like Tauri IPC", () => {
   const err = core.runError("json.format", { input: "{bad}", indent: "  " });
   assert.equal(err.kind, "invalid_input");

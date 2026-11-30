@@ -1,4 +1,4 @@
-//! X.509 certificate decoding (PEM).
+//! X.509 certificate decoding (PEM). Generation lives in `x509gen`.
 
 use crate::error::{ToolError, ToolResult};
 use serde::{Deserialize, Serialize};
@@ -44,14 +44,20 @@ struct OneInput {
 }
 
 pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
-    let parsed: OneInput =
-        serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
-    match action {
+    let invalid = |e: serde_json::Error| ToolError::invalid_input(e.to_string());
+    let output = match action {
         "x509.decode" => {
-            serde_json::to_value(decode(&parsed.input)?).map_err(|e| ToolError::other(e.to_string()))
+            let parsed: OneInput = serde_json::from_value(params).map_err(invalid)?;
+            serde_json::to_value(decode(&parsed.input)?)
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
-    }
+        "x509.generate" => {
+            let parsed: crate::x509gen::GenerateParams =
+                serde_json::from_value(params).map_err(invalid)?;
+            serde_json::to_value(crate::x509gen::generate(&parsed)?)
+        }
+        _ => return Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+    };
+    output.map_err(|e| ToolError::other(e.to_string()))
 }
 
 #[cfg(test)]
@@ -60,10 +66,9 @@ mod tests {
 
     #[test]
     fn decodes_a_generated_certificate() {
-        let generated =
-            rcgen::generate_simple_self_signed(vec!["hexkit.example".to_string()]).unwrap();
-        let pem = generated.cert.pem();
-        let info = decode(&pem).unwrap();
+        let params = serde_json::from_value(serde_json::json!({ "common_name": "hexkit.example" }));
+        let generated = crate::x509gen::generate(&params.unwrap()).unwrap();
+        let info = decode(&generated.certificate).unwrap();
         assert!(!info.serial.is_empty());
         assert!(!info.not_before.is_empty());
         assert!(!info.signature_algorithm.is_empty());

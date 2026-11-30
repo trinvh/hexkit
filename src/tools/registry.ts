@@ -49,73 +49,231 @@ import {
   Network,
   Container,
   Smartphone,
+  FileKey,
 } from "lucide-react";
 import { lazy } from "react";
 import type { ToolDefinition } from "./types";
 
 // Each tool is lazy-loaded so it lands in its own chunk; only the active tool's
 // code (and its heavy deps like CodeMirror) is fetched on demand.
-const JsonTool = lazy(() => import("./json/JsonTool").then((m) => ({ default: m.JsonTool })));
-const Base64Tool = lazy(() => import("./base64/Base64Tool").then((m) => ({ default: m.Base64Tool })));
-const UrlTool = lazy(() => import("./url/UrlTool").then((m) => ({ default: m.UrlTool })));
-const HtmlTool = lazy(() => import("./html/HtmlTool").then((m) => ({ default: m.HtmlTool })));
-const NumberTool = lazy(() => import("./number/NumberTool").then((m) => ({ default: m.NumberTool })));
-const CaseTool = lazy(() => import("./case/CaseTool").then((m) => ({ default: m.CaseTool })));
-const TimeTool = lazy(() => import("./time/TimeTool").then((m) => ({ default: m.TimeTool })));
-const HashTool = lazy(() => import("./hash/HashTool").then((m) => ({ default: m.HashTool })));
-const UuidTool = lazy(() => import("./uuid/UuidTool").then((m) => ({ default: m.UuidTool })));
-const DiffTool = lazy(() => import("./diff/DiffTool").then((m) => ({ default: m.DiffTool })));
-const JwtTool = lazy(() => import("./jwt/JwtTool").then((m) => ({ default: m.JwtTool })));
-const UrlParseTool = lazy(() => import("./urlparse/UrlParseTool").then((m) => ({ default: m.UrlParseTool })));
-const HexTool = lazy(() => import("./hex/HexTool").then((m) => ({ default: m.HexTool })));
-const EscapeTool = lazy(() => import("./escape/EscapeTool").then((m) => ({ default: m.EscapeTool })));
-const LinesTool = lazy(() => import("./lines/LinesTool").then((m) => ({ default: m.LinesTool })));
-const InspectorTool = lazy(() => import("./inspector/InspectorTool").then((m) => ({ default: m.InspectorTool })));
-const RandomTool = lazy(() => import("./random/RandomTool").then((m) => ({ default: m.RandomTool })));
-const LoremTool = lazy(() => import("./lorem/LoremTool").then((m) => ({ default: m.LoremTool })));
-const ColorTool = lazy(() => import("./color/ColorTool").then((m) => ({ default: m.ColorTool })));
-const CronTool = lazy(() => import("./cron/CronTool").then((m) => ({ default: m.CronTool })));
-const YamlTool = lazy(() => import("./yaml/YamlTool").then((m) => ({ default: m.YamlTool })));
-const CsvTool = lazy(() => import("./csv/CsvTool").then((m) => ({ default: m.CsvTool })));
-const SqlTool = lazy(() => import("./sql/SqlTool").then((m) => ({ default: m.SqlTool })));
-const PhpTool = lazy(() => import("./php/PhpTool").then((m) => ({ default: m.PhpTool })));
-const SvgTool = lazy(() => import("./svg/SvgTool").then((m) => ({ default: m.SvgTool })));
-const JsxTool = lazy(() => import("./jsx/JsxTool").then((m) => ({ default: m.JsxTool })));
-const CssTool = lazy(() => import("./css/CssTool").then((m) => ({ default: m.CssTool })));
-const HtmlFmtTool = lazy(() => import("./htmlfmt/HtmlFmtTool").then((m) => ({ default: m.HtmlFmtTool })));
-const XmlTool = lazy(() => import("./xml/XmlTool").then((m) => ({ default: m.XmlTool })));
-const JsTool = lazy(() => import("./js/JsTool").then((m) => ({ default: m.JsTool })));
-const RegexpTool = lazy(() => import("./regexp/RegexpTool").then((m) => ({ default: m.RegexpTool })));
-const MarkdownTool = lazy(() => import("./markdown/MarkdownTool").then((m) => ({ default: m.MarkdownTool })));
-const HtmlPreviewTool = lazy(() => import("./htmlpreview/HtmlPreviewTool").then((m) => ({ default: m.HtmlPreviewTool })));
-const X509Tool = lazy(() => import("./x509/X509Tool").then((m) => ({ default: m.X509Tool })));
-const QrTool = lazy(() => import("./qr/QrTool").then((m) => ({ default: m.QrTool })));
-const Base64ImageTool = lazy(() => import("./base64image/Base64ImageTool").then((m) => ({ default: m.Base64ImageTool })));
-const CurlTool = lazy(() => import("./curlcode/CurlTool").then((m) => ({ default: m.CurlTool })));
-const HttpClientTool = lazy(() => import("./http-client/HttpClientTool").then((m) => ({ default: m.HttpClientTool })));
-const JsonCodeTool = lazy(() => import("./jsoncode/JsonCodeTool").then((m) => ({ default: m.JsonCodeTool })));
-const LuhnTool = lazy(() => import("./luhn/LuhnTool").then((m) => ({ default: m.LuhnTool })));
-const CreditCardTool = lazy(() => import("./creditcard/CreditCardTool").then((m) => ({ default: m.CreditCardTool })));
-const TlvTool = lazy(() => import("./tlv/TlvTool").then((m) => ({ default: m.TlvTool })));
-const PgpKeygenTool = lazy(() => import("./pgp-keygen/PgpKeygenTool").then((m) => ({ default: m.PgpKeygenTool })));
-const PgpEncryptTool = lazy(() => import("./pgp-encrypt/PgpEncryptTool").then((m) => ({ default: m.PgpEncryptTool })));
-const PgpDecryptTool = lazy(() => import("./pgp-decrypt/PgpDecryptTool").then((m) => ({ default: m.PgpDecryptTool })));
-const PgpSignTool = lazy(() => import("./pgp-sign/PgpSignTool").then((m) => ({ default: m.PgpSignTool })));
-const PgpVerifyTool = lazy(() => import("./pgp-verify/PgpVerifyTool").then((m) => ({ default: m.PgpVerifyTool })));
-const PgpEncryptSignTool = lazy(() => import("./pgp-encrypt-sign/PgpEncryptSignTool").then((m) => ({ default: m.PgpEncryptSignTool })));
-const PgpDecryptVerifyTool = lazy(() => import("./pgp-decrypt-verify/PgpDecryptVerifyTool").then((m) => ({ default: m.PgpDecryptVerifyTool })));
-const Base32Tool = lazy(() => import("./base32/Base32Tool").then((m) => ({ default: m.Base32Tool })));
-const Base58Tool = lazy(() => import("./base58/Base58Tool").then((m) => ({ default: m.Base58Tool })));
-const ChmodTool = lazy(() => import("./chmod/ChmodTool").then((m) => ({ default: m.ChmodTool })));
-const TomlTool = lazy(() => import("./toml/TomlTool").then((m) => ({ default: m.TomlTool })));
-const HtmlMarkdownTool = lazy(() => import("./html-markdown/HtmlMarkdownTool").then((m) => ({ default: m.HtmlMarkdownTool })));
-const GzipTool = lazy(() => import("./gzip/GzipTool").then((m) => ({ default: m.GzipTool })));
-const JwtSignerTool = lazy(() => import("./jwt-signer/JwtSignerTool").then((m) => ({ default: m.JwtSignerTool })));
-const PasswordHashTool = lazy(() => import("./password-hash/PasswordHashTool").then((m) => ({ default: m.PasswordHashTool })));
-const AesTool = lazy(() => import("./aes/AesTool").then((m) => ({ default: m.AesTool })));
-const TotpTool = lazy(() => import("./totp/TotpTool").then((m) => ({ default: m.TotpTool })));
-const CidrTool = lazy(() => import("./cidr/CidrTool").then((m) => ({ default: m.CidrTool })));
-const DockerComposeTool = lazy(() => import("./docker-compose/DockerComposeTool").then((m) => ({ default: m.DockerComposeTool })));
+const JsonTool = lazy(() =>
+  import("./json/JsonTool").then((m) => ({ default: m.JsonTool })),
+);
+const Base64Tool = lazy(() =>
+  import("./base64/Base64Tool").then((m) => ({ default: m.Base64Tool })),
+);
+const UrlTool = lazy(() =>
+  import("./url/UrlTool").then((m) => ({ default: m.UrlTool })),
+);
+const HtmlTool = lazy(() =>
+  import("./html/HtmlTool").then((m) => ({ default: m.HtmlTool })),
+);
+const NumberTool = lazy(() =>
+  import("./number/NumberTool").then((m) => ({ default: m.NumberTool })),
+);
+const CaseTool = lazy(() =>
+  import("./case/CaseTool").then((m) => ({ default: m.CaseTool })),
+);
+const TimeTool = lazy(() =>
+  import("./time/TimeTool").then((m) => ({ default: m.TimeTool })),
+);
+const HashTool = lazy(() =>
+  import("./hash/HashTool").then((m) => ({ default: m.HashTool })),
+);
+const UuidTool = lazy(() =>
+  import("./uuid/UuidTool").then((m) => ({ default: m.UuidTool })),
+);
+const DiffTool = lazy(() =>
+  import("./diff/DiffTool").then((m) => ({ default: m.DiffTool })),
+);
+const JwtTool = lazy(() =>
+  import("./jwt/JwtTool").then((m) => ({ default: m.JwtTool })),
+);
+const UrlParseTool = lazy(() =>
+  import("./urlparse/UrlParseTool").then((m) => ({ default: m.UrlParseTool })),
+);
+const HexTool = lazy(() =>
+  import("./hex/HexTool").then((m) => ({ default: m.HexTool })),
+);
+const EscapeTool = lazy(() =>
+  import("./escape/EscapeTool").then((m) => ({ default: m.EscapeTool })),
+);
+const LinesTool = lazy(() =>
+  import("./lines/LinesTool").then((m) => ({ default: m.LinesTool })),
+);
+const InspectorTool = lazy(() =>
+  import("./inspector/InspectorTool").then((m) => ({
+    default: m.InspectorTool,
+  })),
+);
+const RandomTool = lazy(() =>
+  import("./random/RandomTool").then((m) => ({ default: m.RandomTool })),
+);
+const LoremTool = lazy(() =>
+  import("./lorem/LoremTool").then((m) => ({ default: m.LoremTool })),
+);
+const ColorTool = lazy(() =>
+  import("./color/ColorTool").then((m) => ({ default: m.ColorTool })),
+);
+const CronTool = lazy(() =>
+  import("./cron/CronTool").then((m) => ({ default: m.CronTool })),
+);
+const YamlTool = lazy(() =>
+  import("./yaml/YamlTool").then((m) => ({ default: m.YamlTool })),
+);
+const CsvTool = lazy(() =>
+  import("./csv/CsvTool").then((m) => ({ default: m.CsvTool })),
+);
+const SqlTool = lazy(() =>
+  import("./sql/SqlTool").then((m) => ({ default: m.SqlTool })),
+);
+const PhpTool = lazy(() =>
+  import("./php/PhpTool").then((m) => ({ default: m.PhpTool })),
+);
+const SvgTool = lazy(() =>
+  import("./svg/SvgTool").then((m) => ({ default: m.SvgTool })),
+);
+const JsxTool = lazy(() =>
+  import("./jsx/JsxTool").then((m) => ({ default: m.JsxTool })),
+);
+const CssTool = lazy(() =>
+  import("./css/CssTool").then((m) => ({ default: m.CssTool })),
+);
+const HtmlFmtTool = lazy(() =>
+  import("./htmlfmt/HtmlFmtTool").then((m) => ({ default: m.HtmlFmtTool })),
+);
+const XmlTool = lazy(() =>
+  import("./xml/XmlTool").then((m) => ({ default: m.XmlTool })),
+);
+const JsTool = lazy(() =>
+  import("./js/JsTool").then((m) => ({ default: m.JsTool })),
+);
+const RegexpTool = lazy(() =>
+  import("./regexp/RegexpTool").then((m) => ({ default: m.RegexpTool })),
+);
+const MarkdownTool = lazy(() =>
+  import("./markdown/MarkdownTool").then((m) => ({ default: m.MarkdownTool })),
+);
+const HtmlPreviewTool = lazy(() =>
+  import("./htmlpreview/HtmlPreviewTool").then((m) => ({
+    default: m.HtmlPreviewTool,
+  })),
+);
+const X509Tool = lazy(() =>
+  import("./x509/X509Tool").then((m) => ({ default: m.X509Tool })),
+);
+const X509GeneratorTool = lazy(() =>
+  import("./x509-generator/X509GeneratorTool").then((m) => ({
+    default: m.X509GeneratorTool,
+  })),
+);
+const QrTool = lazy(() =>
+  import("./qr/QrTool").then((m) => ({ default: m.QrTool })),
+);
+const Base64ImageTool = lazy(() =>
+  import("./base64image/Base64ImageTool").then((m) => ({
+    default: m.Base64ImageTool,
+  })),
+);
+const CurlTool = lazy(() =>
+  import("./curlcode/CurlTool").then((m) => ({ default: m.CurlTool })),
+);
+const HttpClientTool = lazy(() =>
+  import("./http-client/HttpClientTool").then((m) => ({
+    default: m.HttpClientTool,
+  })),
+);
+const JsonCodeTool = lazy(() =>
+  import("./jsoncode/JsonCodeTool").then((m) => ({ default: m.JsonCodeTool })),
+);
+const LuhnTool = lazy(() =>
+  import("./luhn/LuhnTool").then((m) => ({ default: m.LuhnTool })),
+);
+const CreditCardTool = lazy(() =>
+  import("./creditcard/CreditCardTool").then((m) => ({
+    default: m.CreditCardTool,
+  })),
+);
+const TlvTool = lazy(() =>
+  import("./tlv/TlvTool").then((m) => ({ default: m.TlvTool })),
+);
+const PgpKeygenTool = lazy(() =>
+  import("./pgp-keygen/PgpKeygenTool").then((m) => ({
+    default: m.PgpKeygenTool,
+  })),
+);
+const PgpEncryptTool = lazy(() =>
+  import("./pgp-encrypt/PgpEncryptTool").then((m) => ({
+    default: m.PgpEncryptTool,
+  })),
+);
+const PgpDecryptTool = lazy(() =>
+  import("./pgp-decrypt/PgpDecryptTool").then((m) => ({
+    default: m.PgpDecryptTool,
+  })),
+);
+const PgpSignTool = lazy(() =>
+  import("./pgp-sign/PgpSignTool").then((m) => ({ default: m.PgpSignTool })),
+);
+const PgpVerifyTool = lazy(() =>
+  import("./pgp-verify/PgpVerifyTool").then((m) => ({
+    default: m.PgpVerifyTool,
+  })),
+);
+const PgpEncryptSignTool = lazy(() =>
+  import("./pgp-encrypt-sign/PgpEncryptSignTool").then((m) => ({
+    default: m.PgpEncryptSignTool,
+  })),
+);
+const PgpDecryptVerifyTool = lazy(() =>
+  import("./pgp-decrypt-verify/PgpDecryptVerifyTool").then((m) => ({
+    default: m.PgpDecryptVerifyTool,
+  })),
+);
+const Base32Tool = lazy(() =>
+  import("./base32/Base32Tool").then((m) => ({ default: m.Base32Tool })),
+);
+const Base58Tool = lazy(() =>
+  import("./base58/Base58Tool").then((m) => ({ default: m.Base58Tool })),
+);
+const ChmodTool = lazy(() =>
+  import("./chmod/ChmodTool").then((m) => ({ default: m.ChmodTool })),
+);
+const TomlTool = lazy(() =>
+  import("./toml/TomlTool").then((m) => ({ default: m.TomlTool })),
+);
+const HtmlMarkdownTool = lazy(() =>
+  import("./html-markdown/HtmlMarkdownTool").then((m) => ({
+    default: m.HtmlMarkdownTool,
+  })),
+);
+const GzipTool = lazy(() =>
+  import("./gzip/GzipTool").then((m) => ({ default: m.GzipTool })),
+);
+const JwtSignerTool = lazy(() =>
+  import("./jwt-signer/JwtSignerTool").then((m) => ({
+    default: m.JwtSignerTool,
+  })),
+);
+const PasswordHashTool = lazy(() =>
+  import("./password-hash/PasswordHashTool").then((m) => ({
+    default: m.PasswordHashTool,
+  })),
+);
+const AesTool = lazy(() =>
+  import("./aes/AesTool").then((m) => ({ default: m.AesTool })),
+);
+const TotpTool = lazy(() =>
+  import("./totp/TotpTool").then((m) => ({ default: m.TotpTool })),
+);
+const CidrTool = lazy(() =>
+  import("./cidr/CidrTool").then((m) => ({ default: m.CidrTool })),
+);
+const DockerComposeTool = lazy(() =>
+  import("./docker-compose/DockerComposeTool").then((m) => ({
+    default: m.DockerComposeTool,
+  })),
+);
 
 /**
  * The MVP tool set. Components are wired in Phase 3; until then each entry
@@ -311,8 +469,17 @@ export const TOOLS: ToolDefinition[] = [
     id: "cron-parser",
     name: "Cron Parser",
     category: "Converters",
-    description: "Describe a cron expression, break down fields, preview next runs.",
-    keywords: ["cron", "schedule", "crontab", "job", "next", "runs", "describe"],
+    description:
+      "Describe a cron expression, break down fields, preview next runs.",
+    keywords: [
+      "cron",
+      "schedule",
+      "crontab",
+      "job",
+      "next",
+      "runs",
+      "describe",
+    ],
     icon: CalendarClock,
     component: CronTool,
   },
@@ -443,6 +610,27 @@ export const TOOLS: ToolDefinition[] = [
     component: X509Tool,
   },
   {
+    id: "x509-generator",
+    name: "Certificate Generator",
+    category: "Generators",
+    description:
+      "Create a self-signed X.509 certificate and private key for local TLS and tests.",
+    keywords: [
+      "x509",
+      "certificate",
+      "self-signed",
+      "tls",
+      "ssl",
+      "https",
+      "pem",
+      
+      "localhost",
+      "generate",
+    ],
+    icon: FileKey,
+    component: X509GeneratorTool,
+  },
+  {
     id: "qr-code",
     name: "QR Code",
     category: "Generators",
@@ -473,7 +661,8 @@ export const TOOLS: ToolDefinition[] = [
     id: "http-client",
     name: "HTTP Client",
     category: "Web",
-    description: "Import a curl command, edit the request, send it, inspect the response.",
+    description:
+      "Import a curl command, edit the request, send it, inspect the response.",
     keywords: [
       "http",
       "client",
@@ -506,7 +695,15 @@ export const TOOLS: ToolDefinition[] = [
     name: "Luhn Checker",
     category: "Encoders",
     description: "Validate and complete Luhn (mod 10) check digits.",
-    keywords: ["luhn", "mod10", "checksum", "credit card", "iban", "imei", "validate"],
+    keywords: [
+      "luhn",
+      "mod10",
+      "checksum",
+      "credit card",
+      "iban",
+      "imei",
+      "validate",
+    ],
     icon: ShieldCheck,
     component: LuhnTool,
   },
@@ -514,8 +711,17 @@ export const TOOLS: ToolDefinition[] = [
     id: "credit-card-generator",
     name: "Credit Card Generator",
     category: "Generators",
-    description: "Generate Luhn-valid TEST credit card numbers (not real cards).",
-    keywords: ["credit card", "test", "luhn", "visa", "mastercard", "amex", "fake"],
+    description:
+      "Generate Luhn-valid TEST credit card numbers (not real cards).",
+    keywords: [
+      "credit card",
+      "test",
+      "luhn",
+      "visa",
+      "mastercard",
+      "amex",
+      "fake",
+    ],
     icon: CreditCard,
     component: CreditCardTool,
   },
@@ -532,8 +738,18 @@ export const TOOLS: ToolDefinition[] = [
     id: "pgp-keygen",
     name: "Generate PGP Key Pair",
     category: "Cryptography",
-    description: "Generate an Ed25519 + Curve25519 OpenPGP key pair (ASCII-armored).",
-    keywords: ["pgp", "gpg", "openpgp", "key", "keygen", "generate", "ed25519", "curve25519"],
+    description:
+      "Generate an Ed25519 + Curve25519 OpenPGP key pair (ASCII-armored).",
+    keywords: [
+      "pgp",
+      "gpg",
+      "openpgp",
+      "key",
+      "keygen",
+      "generate",
+      "ed25519",
+      "curve25519",
+    ],
     icon: Key,
     component: PgpKeygenTool,
   },
@@ -577,7 +793,8 @@ export const TOOLS: ToolDefinition[] = [
     id: "pgp-encrypt-sign",
     name: "PGP Encrypt and Sign",
     category: "Cryptography",
-    description: "Encrypt to a recipient and sign in one inline-signed message.",
+    description:
+      "Encrypt to a recipient and sign in one inline-signed message.",
     keywords: ["pgp", "gpg", "openpgp", "encrypt", "sign", "inline", "signed"],
     icon: ShieldPlus,
     component: PgpEncryptSignTool,
@@ -586,8 +803,17 @@ export const TOOLS: ToolDefinition[] = [
     id: "pgp-decrypt-verify",
     name: "PGP Decrypt and Verify",
     category: "Cryptography",
-    description: "Decrypt an inline-signed PGP message and verify the embedded signature.",
-    keywords: ["pgp", "gpg", "openpgp", "decrypt", "verify", "inline", "signed"],
+    description:
+      "Decrypt an inline-signed PGP message and verify the embedded signature.",
+    keywords: [
+      "pgp",
+      "gpg",
+      "openpgp",
+      "decrypt",
+      "verify",
+      "inline",
+      "signed",
+    ],
     icon: ShieldCheck,
     component: PgpDecryptVerifyTool,
   },
@@ -614,7 +840,15 @@ export const TOOLS: ToolDefinition[] = [
     name: "Gzip Compress / Decompress",
     category: "Encoders",
     description: "Gzip-compress text to Base64 and back.",
-    keywords: ["gzip", "compress", "decompress", "gunzip", "deflate", "zip", "base64"],
+    keywords: [
+      "gzip",
+      "compress",
+      "decompress",
+      "gunzip",
+      "deflate",
+      "zip",
+      "base64",
+    ],
     icon: Archive,
     component: GzipTool,
   },
@@ -623,7 +857,15 @@ export const TOOLS: ToolDefinition[] = [
     name: "chmod Calculator",
     category: "Converters",
     description: "Convert Unix permissions between octal and symbolic.",
-    keywords: ["chmod", "permissions", "octal", "symbolic", "unix", "rwx", "file mode"],
+    keywords: [
+      "chmod",
+      "permissions",
+      "octal",
+      "symbolic",
+      "unix",
+      "rwx",
+      "file mode",
+    ],
     icon: Lock,
     component: ChmodTool,
   },
@@ -650,7 +892,14 @@ export const TOOLS: ToolDefinition[] = [
     name: "docker run → Compose",
     category: "Converters",
     description: "Convert a docker run command into docker-compose YAML.",
-    keywords: ["docker", "compose", "docker-compose", "run", "container", "yaml"],
+    keywords: [
+      "docker",
+      "compose",
+      "docker-compose",
+      "run",
+      "container",
+      "yaml",
+    ],
     icon: Container,
     component: DockerComposeTool,
   },
@@ -668,7 +917,15 @@ export const TOOLS: ToolDefinition[] = [
     name: "AES Encrypt / Decrypt",
     category: "Cryptography",
     description: "Password-based AES-256-GCM symmetric encryption.",
-    keywords: ["aes", "encrypt", "decrypt", "gcm", "symmetric", "cipher", "password"],
+    keywords: [
+      "aes",
+      "encrypt",
+      "decrypt",
+      "gcm",
+      "symmetric",
+      "cipher",
+      "password",
+    ],
     icon: Lock,
     component: AesTool,
   },
@@ -677,7 +934,15 @@ export const TOOLS: ToolDefinition[] = [
     name: "TOTP / 2FA",
     category: "Cryptography",
     description: "Generate time-based one-time passwords and otpauth QR codes.",
-    keywords: ["totp", "2fa", "otp", "authenticator", "mfa", "one time password", "rfc6238"],
+    keywords: [
+      "totp",
+      "2fa",
+      "otp",
+      "authenticator",
+      "mfa",
+      "one time password",
+      "rfc6238",
+    ],
     icon: Smartphone,
     component: TotpTool,
   },
@@ -686,7 +951,15 @@ export const TOOLS: ToolDefinition[] = [
     name: "JWT Signer",
     category: "Web",
     description: "Sign a JSON Web Token (HS256/384/512).",
-    keywords: ["jwt", "sign", "signer", "encode", "json web token", "hmac", "bearer"],
+    keywords: [
+      "jwt",
+      "sign",
+      "signer",
+      "encode",
+      "json web token",
+      "hmac",
+      "bearer",
+    ],
     icon: Key,
     component: JwtSignerTool,
   },
@@ -695,7 +968,16 @@ export const TOOLS: ToolDefinition[] = [
     name: "CIDR / Subnet Calculator",
     category: "Web",
     description: "Parse an IPv4/IPv6 CIDR block into subnet details.",
-    keywords: ["cidr", "subnet", "ip", "ipv4", "ipv6", "netmask", "network", "calculator"],
+    keywords: [
+      "cidr",
+      "subnet",
+      "ip",
+      "ipv4",
+      "ipv6",
+      "netmask",
+      "network",
+      "calculator",
+    ],
     icon: Network,
     component: CidrTool,
   },
@@ -764,9 +1046,13 @@ const ACTION_NAMESPACE_TO_TOOL: Record<string, string> = {
 /** Map a dispatcher action id (e.g. from a deep link) to the owning tool. */
 export function toolIdForAction(action: string): string | undefined {
   const [namespace, verb] = action.split(".");
-  if (namespace === "url") return verb === "parse" ? "url-parser" : "url-encode";
+  if (namespace === "url")
+    return verb === "parse" ? "url-parser" : "url-encode";
   // `jwt` decodes/verifies in the debugger but signs in the signer.
-  if (namespace === "jwt") return verb === "sign" ? "jwt-signer" : "jwt-debugger";
+  if (namespace === "jwt")
+    return verb === "sign" ? "jwt-signer" : "jwt-debugger";
+  if (namespace === "x509")
+    return verb === "generate" ? "x509-generator" : "x509-decoder";
   // `pgp` has seven distinct verbs, each its own tool — verb-specific routing.
   if (namespace === "pgp") {
     switch (verb) {

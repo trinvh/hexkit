@@ -66,7 +66,8 @@ cURL→code, JSON→code, docker run→docker-compose.
 
 **Generators** — hashes (MD5/SHA-1/256/512 + HMAC), UUID/ULID/Nano ID, random
 string, Lorem Ipsum, QR code, test credit card numbers (Luhn-valid, Visa /
-Mastercard / Amex / Discover / JCB / Diners / UnionPay).
+Mastercard / Amex / Discover / JCB / Diners / UnionPay), self-signed X.509
+certificates (ECDSA P-256 / RSA 2048 / Ed25519, SANs, CA flag, PKCS#8 key).
 
 **Cryptography** — OpenPGP keypair generation (Ed25519 + Curve25519,
 ASCII-armored), encrypt, decrypt, sign, verify, encrypt-and-sign,
@@ -196,6 +197,9 @@ hexkit luhn.check '{"input":"4111 1111 1111 1112"}'
 
 # Generate Luhn-valid TEST card numbers
 hexkit card.generate '{"brand":"visa","count":3}'
+
+# Self-signed certificate + PKCS#8 key for local TLS (key: ecdsa-p256 | rsa-2048 | ed25519)
+hexkit x509.generate '{"common_name":"localhost","sans":["localhost","127.0.0.1"],"days":365}'
 
 # BER-TLV / EMV chip data (input defaults to hex; pass "encoding":"base64" for Base64)
 hexkit tlv.decode '{"input":"6F2A840E315041592E5359532E4444463031A5..."}'
