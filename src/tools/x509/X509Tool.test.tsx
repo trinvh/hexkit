@@ -44,6 +44,7 @@ describe("X509Tool", () => {
         not_before: "2026-01-01",
         not_after: "2027-01-01",
         signature_algorithm: "1.2.840.113549.1.1.11",
+        signature_algorithm_name: "sha256WithRSAEncryption",
         version: "V3",
       });
     render(<X509Tool />);
@@ -54,6 +55,9 @@ describe("X509Tool", () => {
       expect(screen.getByText("CN=hexkit.example")).toBeInTheDocument(),
     );
     expect(screen.getByText("0a1b2c")).toBeInTheDocument();
+    expect(
+      screen.getByText("sha256WithRSAEncryption (1.2.840.113549.1.1.11)"),
+    ).toBeInTheDocument();
     expect(invokeSpy).toHaveBeenCalledWith(
       "run_action",
       expect.objectContaining({ action: "x509.decode" }),

@@ -12,6 +12,9 @@ pub struct CertInfo {
     pub not_before: String,
     pub not_after: String,
     pub signature_algorithm: String,
+    /// Readable name of `signature_algorithm` (e.g. `sha256WithRSAEncryption`);
+    /// the dotted OID when the registry doesn't know it.
+    pub signature_algorithm_name: String,
     pub version: String,
 }
 
@@ -27,13 +30,19 @@ pub fn decode(input: &str) -> ToolResult<CertInfo> {
     let (_, cert) = x509_parser::parse_x509_certificate(&der)
         .map_err(|e| ToolError::invalid_input(e.to_string()))?;
 
+    let sig_oid = &cert.signature_algorithm.algorithm;
+    let sig_name = x509_parser::objects::oid2sn(sig_oid, x509_parser::objects::oid_registry())
+        .map(str::to_string)
+        .unwrap_or_else(|_| sig_oid.to_id_string());
+
     Ok(CertInfo {
         subject: cert.subject().to_string(),
         issuer: cert.issuer().to_string(),
         serial: cert.raw_serial_as_string(),
         not_before: cert.validity().not_before.to_string(),
         not_after: cert.validity().not_after.to_string(),
-        signature_algorithm: cert.signature_algorithm.algorithm.to_id_string(),
+        signature_algorithm: sig_oid.to_id_string(),
+        signature_algorithm_name: sig_name,
         version: cert.version().to_string(),
     })
 }

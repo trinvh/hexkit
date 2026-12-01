@@ -271,10 +271,14 @@ mod tests {
     }
 
     #[rstest]
-    #[case::ecdsa(KeyAlgorithm::EcdsaP256, "1.2.840.10045.4.3.2")]
-    #[case::ed25519(KeyAlgorithm::Ed25519, "1.3.101.112")]
-    #[case::rsa(KeyAlgorithm::Rsa2048, "1.2.840.113549.1.1.11")]
-    fn generates_a_verifiable_self_signed_cert(#[case] key: KeyAlgorithm, #[case] sig_oid: &str) {
+    #[case::ecdsa(KeyAlgorithm::EcdsaP256, "1.2.840.10045.4.3.2", "ecdsa-with-SHA256")]
+    #[case::ed25519(KeyAlgorithm::Ed25519, "1.3.101.112", "ed25519")]
+    #[case::rsa(KeyAlgorithm::Rsa2048, "1.2.840.113549.1.1.11", "sha256WithRSAEncryption")]
+    fn generates_a_verifiable_self_signed_cert(
+        #[case] key: KeyAlgorithm,
+        #[case] sig_oid: &str,
+        #[case] sig_name: &str,
+    ) {
         let mut p = params("localhost", &["localhost", "127.0.0.1"]);
         p.key = key;
         let out = generate(&p).unwrap();
@@ -282,6 +286,7 @@ mod tests {
         assert!(out.certificate.starts_with("-----BEGIN CERTIFICATE-----"));
         assert!(out.private_key.starts_with("-----BEGIN PRIVATE KEY-----"));
         assert_eq!(out.info.signature_algorithm, sig_oid);
+        assert_eq!(out.info.signature_algorithm_name, sig_name);
         assert!(out.info.subject.contains("CN=localhost"));
         assert_eq!(out.info.subject, out.info.issuer);
 

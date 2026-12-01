@@ -50,7 +50,13 @@ export function X509Tool() {
         { label: "Serial", value: data.serial },
         { label: "Not before", value: data.not_before },
         { label: "Not after", value: data.not_after },
-        { label: "Algorithm", value: data.signature_algorithm },
+        {
+          label: "Algorithm",
+          value:
+            data.signature_algorithm_name === data.signature_algorithm
+              ? data.signature_algorithm
+              : `${data.signature_algorithm_name} (${data.signature_algorithm})`,
+        },
         { label: "Version", value: data.version },
       ]
     : null;

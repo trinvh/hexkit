@@ -25,6 +25,7 @@ const generated = {
     not_before: "Nov 30 00:00:00 2026 +00:00",
     not_after: "Dec 30 00:00:00 2026 +00:00",
     signature_algorithm: "1.2.840.10045.4.3.2",
+    signature_algorithm_name: "ecdsa-with-SHA256",
     version: "V3",
   },
 };

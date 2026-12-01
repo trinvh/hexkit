@@ -7,6 +7,8 @@ export interface CertInfo {
   not_before: string;
   not_after: string;
   signature_algorithm: string;
+  /** Readable name, or the dotted OID when unknown. */
+  signature_algorithm_name: string;
   version: string;
 }
 
