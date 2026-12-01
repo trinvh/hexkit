@@ -49,6 +49,20 @@ describe("useApp", () => {
     expect(s.recents[0]).toBe("base64-string");
   });
 
+  it("setActiveTool drops the previous tool's fields when the tool changes", () => {
+    useApp.getState().setActiveTool("xml-beautify");
+    useApp.getState().setTabField("main", "mode", "beautify");
+    useApp.getState().setActiveTool("json-format");
+    expect(useApp.getState().tabState.main).toEqual({});
+  });
+
+  it("setActiveTool keeps fields when re-selecting the same tool", () => {
+    useApp.getState().setActiveTool("xml-beautify");
+    useApp.getState().setTabField("main", "mode", "minify");
+    useApp.getState().setActiveTool("xml-beautify");
+    expect(useApp.getState().tabState.main).toEqual({ mode: "minify" });
+  });
+
   it("togglePalette flips the palette open state", () => {
     useApp.getState().togglePalette();
     expect(useApp.getState().paletteOpen).toBe(true);

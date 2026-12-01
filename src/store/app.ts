@@ -138,6 +138,13 @@ export const useApp = create<AppState>()(
           activeToolId: id,
           paletteOpen: false,
           recents: recordRecent(state.recents, id),
+          // Tools share field names with different meanings (XML's mode
+          // "beautify" became JSON's indent string), so a tab's fields belong
+          // to the tool that wrote them.
+          tabState:
+            id === state.activeToolId
+              ? state.tabState
+              : { ...state.tabState, [state.activeTabId]: {} },
         })),
       setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
       togglePalette: () => set((state) => ({ paletteOpen: !state.paletteOpen })),
@@ -270,6 +277,13 @@ export const useApp = create<AppState>()(
     {
       name: "hexkit:app",
       storage: createJSONStorage(() => localStorage),
+      // v1: tab fields could have been written by a different tool than the
+      // one now in the tab (see setActiveTool), so drop them once.
+      version: 1,
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<AppState>;
+        return version < 1 ? { ...state, tabState: {} } : state;
+      },
       partialize: (state) => ({
         tabs: state.tabs,
         activeTabId: state.activeTabId,
