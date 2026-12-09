@@ -71,7 +71,8 @@ pub fn mcp_start(state: State<'_, McpState>, port: u16) -> Result<McpStatus, Str
     let cancel = CancellationToken::new();
     let cancel_for_task = cancel.clone();
     tauri::async_runtime::spawn(async move {
-        if let Err(err) = hexkit_mcp::serve_http(listener, cancel_for_task).await {
+        let options = hexkit_mcp::HttpOptions::default(); // loopback, no auth
+        if let Err(err) = hexkit_mcp::serve_http(listener, cancel_for_task, options).await {
             eprintln!("[hexkit-mcp] server stopped with error: {err}");
         }
     });

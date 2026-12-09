@@ -56,6 +56,10 @@ cli: ## Build the headless `hexkit` CLI (release)
 	cargo build --release -p hexkit-cli
 	@echo "Built target/release/hexkit"
 
+mcp: ## Build the `hexkit-mcp` server binary, stdio + HTTP (release)
+	cargo build --release -p hexkit-mcp
+	@echo "Built target/release/hexkit-mcp"
+
 cli-sidecar: ## Build and stage the CLI sidecar Tauri bundles into the app
 	@cargo build --release -p hexkit-cli --target $(HOST_TARGET)
 	@mkdir -p src-tauri/binaries
@@ -92,6 +96,9 @@ test: test-rust test-web ## Run all tests (Rust + frontend)
 
 test-rust: cli-sidecar ## Run the Rust workspace tests
 	cargo test --workspace
+
+mcp-e2e: ## E2E: real MCP client vs hexkit-mcp over stdio and HTTP (starts/stops the server itself)
+	cargo test -p hexkit-mcp --test e2e -- --nocapture --test-threads=1
 
 test-web: ## Run the frontend (Vitest) tests
 	pnpm test
@@ -148,7 +155,7 @@ clean: ## Remove build artifacts (target, dist, coverage)
 	rm -rf dist coverage
 
 help: ## Show this help
-	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
+	@grep -hE '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: install dev web watch build bundle dev-bundle cli cli-sidecar test \

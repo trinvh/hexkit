@@ -296,7 +296,7 @@ context window) rather than all ~55 tools:
 Trivial transforms an agent already does well (JSON formatting, base64, case
 conversion, …) are intentionally omitted.
 
-There are two ways to connect, depending on what your client supports.
+There are three ways to connect, depending on what your client supports.
 
 ### Option A — from inside the app (Streamable HTTP)
 
@@ -348,12 +348,56 @@ cargo install --path crates/hexkit-mcp  # → ~/.cargo/bin/hexkit-mcp
 
 No arguments, no environment, no network — the server only computes locally.
 
+### Option C — shared server (Streamable HTTP, standalone)
+
+The same binary can serve HTTP instead of stdio, so several clients share one
+process (e.g. one container on a NAS) instead of each session spawning its own.
+stdio stays the default; HTTP is only used when `--http` is given.
+
+```bash
+make mcp                                             # → target/release/hexkit-mcp
+HEXKIT_MCP_TOKEN_FILE=/run/secrets/hexkit-mcp-token \
+  target/release/hexkit-mcp --http 7676              # http://127.0.0.1:7676/mcp
+# in a container, listen on all interfaces:
+HEXKIT_MCP_TOKEN=… hexkit-mcp --http 7676 --bind 0.0.0.0
+```
+
+| Flag / variable | Meaning |
+| --- | --- |
+| `--http <port>` | Serve Streamable HTTP at `/mcp` on this port (`0` picks a free one) |
+| `--bind <ip>` | Listen address, default `127.0.0.1`. A non-loopback address also turns off the loopback-only `Host` check, since clients then use the machine's real hostname |
+| `HEXKIT_MCP_TOKEN` | Bearer token |
+| `HEXKIT_MCP_TOKEN_FILE` | File holding the token (whitespace trimmed). Set this or `HEXKIT_MCP_TOKEN`, not both |
+
+A token is **required**: without one the server refuses to start, and requests
+without `Authorization: Bearer <token>` (or with a wrong one) get `401`. The
+token is never accepted on the command line, where `ps` would show it. The tools
+sign JWTs, HMACs and PGP messages, so treat the token like a key. `SIGTERM` and
+Ctrl-C shut the server down cleanly.
+
+```json
+{
+  "mcpServers": {
+    "hexkit": {
+      "type": "http",
+      "url": "http://nas.lan:7676/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
+`make mcp-e2e` runs the end-to-end test: it starts the binary in both modes,
+drives it with a real MCP client, checks the auth (401/401/OK), checks results
+against published test vectors, and fails if stdio and HTTP give different
+output.
+
 ## Architecture
 
 ```
 crates/devtools-core/   Pure, Tauri-independent tool logic (one module per tool)
 crates/hexkit-cli/      Headless `hexkit` binary over the same dispatcher
-crates/hexkit-mcp/      MCP (stdio) server exposing a curated tool subset to agents
+crates/hexkit-mcp/      MCP server (stdio or HTTP) exposing a curated tool subset to agents
 crates/hexkit-wasm/     WebAssembly build of the dispatcher for the browser version
 src-tauri/              Tauri shell (run_action command, clipboard, deep link)
 src/                    React UI (tool registry, shared primitives, per-tool views)

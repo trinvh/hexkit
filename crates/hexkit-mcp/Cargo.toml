@@ -9,6 +9,7 @@ description = "Model Context Protocol server exposing Hexkit's deterministic dev
 [[bin]]
 name = "hexkit-mcp"
 path = "src/main.rs"
+required-features = ["http"]
 
 [lib]
 name = "hexkit_mcp"
@@ -21,12 +22,20 @@ serde_json = { workspace = true }
 rmcp = { workspace = true }
 tokio = { workspace = true }
 
-# Only needed for the in-app HTTP transport (the `http` feature); the stdio
-# binary doesn't pull these in.
+# Only needed for the HTTP transport (the `http` feature).
 axum = { workspace = true, optional = true }
 tokio-util = { workspace = true, optional = true }
+subtle = { workspace = true, optional = true }
+
+[dev-dependencies]
+# A real MCP client for the end-to-end test (tests/e2e.rs), over both stdio
+# (spawning the binary) and Streamable HTTP.
+rmcp = { workspace = true, features = ["client", "transport-child-process", "transport-streamable-http-client-reqwest"] }
+tokio = { workspace = true, features = ["process", "time"] }
 
 [features]
-# Host the curated tool set over a local Streamable-HTTP endpoint (used by the
-# desktop app's "Enable MCP server" toggle). The default build is stdio-only.
-http = ["dep:axum", "dep:tokio-util", "rmcp/transport-streamable-http-server"]
+# Streamable-HTTP transport: the desktop app's "Enable MCP server" toggle and
+# `hexkit-mcp --http <port>` for a shared server. On by default so the
+# installed binary can do both; stdio stays the mode used when no flag is given.
+default = ["http"]
+http = ["dep:axum", "dep:tokio-util", "dep:subtle", "rmcp/transport-streamable-http-server"]

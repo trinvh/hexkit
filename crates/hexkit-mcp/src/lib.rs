@@ -21,7 +21,7 @@ use serde_json::{json, Value};
 #[cfg(feature = "http")]
 mod http;
 #[cfg(feature = "http")]
-pub use http::{serve_http, MCP_PATH};
+pub use http::{serve_http, HttpOptions, MCP_PATH};
 
 /// The MCP server. Holds the generated tool router.
 #[derive(Clone)]
