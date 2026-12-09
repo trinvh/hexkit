@@ -83,7 +83,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     match action {
         "csv.to_json" => Ok(Value::String(to_json(&parsed.input)?)),
         "csv.from_json" => Ok(Value::String(from_json(&parsed.input)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -107,11 +109,17 @@ mod tests {
 
     #[test]
     fn rejects_non_array_json() {
-        assert!(matches!(from_json(r#"{"a":1}"#), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            from_json(r#"{"a":1}"#),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 
     #[test]
     fn rejects_non_object_items() {
-        assert!(matches!(from_json("[1, 2, 3]"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            from_json("[1, 2, 3]"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 }

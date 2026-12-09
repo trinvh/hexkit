@@ -96,11 +96,11 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     let parsed: OneInput =
         serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     match action {
-        "case.convert" => {
-            serde_json::to_value(convert(&parsed.input))
-                .map_err(|e| ToolError::other(e.to_string()))
-        }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        "case.convert" => serde_json::to_value(convert(&parsed.input))
+            .map_err(|e| ToolError::other(e.to_string())),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

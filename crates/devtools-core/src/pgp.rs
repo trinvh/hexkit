@@ -100,7 +100,11 @@ fn is_signing_subkey_sec(sk: &SignedSecretSubKey) -> bool {
 /// Pick the best signing key in a secret cert — a signing subkey if present,
 /// else the primary. Both packet types implement [`SigningKey`].
 fn signing_key_of(secret: &SignedSecretKey) -> &dyn SigningKey {
-    if let Some(sub) = secret.secret_subkeys.iter().find(|sk| is_signing_subkey_sec(sk)) {
+    if let Some(sub) = secret
+        .secret_subkeys
+        .iter()
+        .find(|sk| is_signing_subkey_sec(sk))
+    {
         &sub.key
     } else {
         &secret.primary_key
@@ -196,7 +200,9 @@ pub fn decrypt(
     let secret = parse_secret_key(private_key)?;
     let (message, _) = Message::from_string(ciphertext).map_err(invalid)?;
 
-    let mut decrypted = message.decrypt(&pass(passphrase), &secret).map_err(map_err)?;
+    let mut decrypted = message
+        .decrypt(&pass(passphrase), &secret)
+        .map_err(map_err)?;
     let plaintext = decrypted.as_data_string().map_err(map_err)?;
     Ok(DecryptedMessage { plaintext })
 }
@@ -208,7 +214,10 @@ pub fn sign(data: &str, private_key: &str, passphrase: &str) -> ToolResult<Strin
 
     // `sign_text_data` needs `&impl SigningKey` (must be Sized), so the
     // subkey-vs-primary choice has to happen inline at each call site.
-    let sig = if let Some(sub) = secret.secret_subkeys.iter().find(|sk| is_signing_subkey_sec(sk))
+    let sig = if let Some(sub) = secret
+        .secret_subkeys
+        .iter()
+        .find(|sk| is_signing_subkey_sec(sk))
     {
         DetachedSignature::sign_text_data(
             rng(),
@@ -227,7 +236,8 @@ pub fn sign(data: &str, private_key: &str, passphrase: &str) -> ToolResult<Strin
         )
     }
     .map_err(map_err)?;
-    sig.to_armored_string(ArmorOptions::default()).map_err(map_err)
+    sig.to_armored_string(ArmorOptions::default())
+        .map_err(map_err)
 }
 
 /// Verify a detached ASCII-armored signature against `data` using `public_key`.
@@ -237,7 +247,10 @@ pub fn verify(data: &str, signature: &str, public_key: &str) -> ToolResult<Verif
 
     // Try the signing subkey first, then fall back to the primary key.
     let primary_fp = cert.fingerprint().to_string();
-    let result = if let Some(sub) = cert.public_subkeys.iter().find(|sk| is_signing_subkey_pub(sk))
+    let result = if let Some(sub) = cert
+        .public_subkeys
+        .iter()
+        .find(|sk| is_signing_subkey_pub(sk))
     {
         sig.verify(&sub.key, data.as_bytes())
     } else {
@@ -407,8 +420,7 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
         }
         "pgp.decrypt" => {
             let p: DecryptParams = serde_json::from_value(params).map_err(invalid)?;
-            serde_json::to_value(decrypt(&p.input, &p.private_key, &p.passphrase)?)
-                .map_err(map_err)
+            serde_json::to_value(decrypt(&p.input, &p.private_key, &p.passphrase)?).map_err(map_err)
         }
         "pgp.sign" => {
             let p: SignParams = serde_json::from_value(params).map_err(invalid)?;
@@ -438,7 +450,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
             )?)
             .map_err(map_err)
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -459,15 +473,16 @@ mod tests {
         let kp = keypair();
         assert!(kp.private_key.contains("BEGIN PGP PRIVATE KEY BLOCK"));
         assert!(kp.public_key.contains("BEGIN PGP PUBLIC KEY BLOCK"));
-        assert_eq!(kp.fingerprint.len(), 40, "v4 Ed25519 fingerprint is 20 bytes / 40 hex chars");
+        assert_eq!(
+            kp.fingerprint.len(),
+            40,
+            "v4 Ed25519 fingerprint is 20 bytes / 40 hex chars"
+        );
     }
 
     #[test]
     fn keygen_rejects_empty_user_id() {
-        assert!(matches!(
-            keygen("   ", ""),
-            Err(ToolError::InvalidInput(_))
-        ));
+        assert!(matches!(keygen("   ", ""), Err(ToolError::InvalidInput(_))));
     }
 
     #[test]
@@ -508,7 +523,11 @@ mod tests {
         let signature = sign(data, &kp.private_key, "").unwrap();
         assert!(signature.contains("BEGIN PGP SIGNATURE"));
         let v = verify(data, &signature, &kp.public_key).unwrap();
-        assert!(v.valid, "signature should verify, got reason: {:?}", v.reason);
+        assert!(
+            v.valid,
+            "signature should verify, got reason: {:?}",
+            v.reason
+        );
         assert!(v.signer_fingerprint.is_some());
     }
 
@@ -542,7 +561,11 @@ mod tests {
 
         let dv = decrypt_and_verify(&ciphertext, &bob.private_key, "", &alice.public_key).unwrap();
         assert_eq!(dv.plaintext, plaintext);
-        assert!(dv.verification.valid, "expected valid sig, got: {:?}", dv.verification.reason);
+        assert!(
+            dv.verification.valid,
+            "expected valid sig, got: {:?}",
+            dv.verification.reason
+        );
     }
 
     #[test]
@@ -569,6 +592,10 @@ mod tests {
             json!({ "user_id": "Carol <carol@hexkit.app>", "passphrase": "" }),
         )
         .unwrap();
-        assert!(v.get("public_key").and_then(Value::as_str).unwrap().contains("PUBLIC KEY"));
+        assert!(v
+            .get("public_key")
+            .and_then(Value::as_str)
+            .unwrap()
+            .contains("PUBLIC KEY"));
     }
 }

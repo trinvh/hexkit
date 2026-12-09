@@ -219,10 +219,19 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
         "totp.uri" => {
             let p: UriParams = serde_json::from_value(params)
                 .map_err(|e| ToolError::invalid_input(e.to_string()))?;
-            let uri = uri(&p.secret, &p.issuer, &p.account, p.algorithm, p.digits, p.period)?;
+            let uri = uri(
+                &p.secret,
+                &p.issuer,
+                &p.account,
+                p.algorithm,
+                p.digits,
+                p.period,
+            )?;
             Ok(Value::String(uri))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

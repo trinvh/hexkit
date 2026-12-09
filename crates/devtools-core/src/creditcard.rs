@@ -102,9 +102,9 @@ fn pick_iin(rng: &mut impl Rng, brand: Brand) -> (String, usize) {
 
 fn format_groups(digits: &str, brand: Brand) -> String {
     let groups: &[usize] = match brand {
-        Brand::Amex => &[4, 6, 5],       // 15 digits → 4-6-5
-        Brand::Diners => &[4, 6, 4],     // 14 digits → 4-6-4
-        _ => &[4, 4, 4, 4],              // 16 digits → 4-4-4-4
+        Brand::Amex => &[4, 6, 5],   // 15 digits → 4-6-5
+        Brand::Diners => &[4, 6, 4], // 14 digits → 4-6-4
+        _ => &[4, 4, 4, 4],          // 16 digits → 4-4-4-4
     };
     let mut out = String::with_capacity(digits.len() + groups.len());
     let mut cursor = 0;
@@ -135,12 +135,14 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     fn default_count() -> usize {
         1
     }
-    let p: In = serde_json::from_value(params)
-        .map_err(|e| ToolError::invalid_input(e.to_string()))?;
+    let p: In =
+        serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     match action {
         "card.generate" => serde_json::to_value(generate(p.brand, p.count)?)
             .map_err(|e| ToolError::other(e.to_string())),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

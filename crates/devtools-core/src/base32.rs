@@ -94,7 +94,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     match action {
         "base32.encode" => Ok(Value::String(encode(&parsed.input))),
         "base32.decode" => Ok(Value::String(decode(&parsed.input)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -160,7 +162,10 @@ mod tests {
     #[test]
     fn rejects_non_utf8_bytes() {
         // "74======" decodes to a single 0xFF byte, which is not valid UTF-8.
-        assert!(matches!(decode("74======"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            decode("74======"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 
     #[test]

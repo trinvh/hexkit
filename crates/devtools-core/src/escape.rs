@@ -43,11 +43,15 @@ pub fn unescape(input: &str) -> ToolResult<String> {
                 let code = u32::from_str_radix(&hex, 16)
                     .ok()
                     .and_then(char::from_u32)
-                    .ok_or_else(|| ToolError::invalid_input(format!("invalid \\u escape: \\u{hex}")))?;
+                    .ok_or_else(|| {
+                        ToolError::invalid_input(format!("invalid \\u escape: \\u{hex}"))
+                    })?;
                 out.push(code);
             }
             Some(other) => {
-                return Err(ToolError::invalid_input(format!("unknown escape: \\{other}")));
+                return Err(ToolError::invalid_input(format!(
+                    "unknown escape: \\{other}"
+                )));
             }
             None => return Err(ToolError::invalid_input("trailing backslash")),
         }
@@ -66,7 +70,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     match action {
         "escape.escape" => Ok(Value::String(escape(&parsed.input))),
         "escape.unescape" => Ok(Value::String(unescape(&parsed.input)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -102,7 +108,10 @@ mod tests {
 
     #[test]
     fn rejects_bad_unicode() {
-        assert!(matches!(unescape("\\uzzzz"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            unescape("\\uzzzz"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 
     #[test]

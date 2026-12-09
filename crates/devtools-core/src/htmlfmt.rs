@@ -33,7 +33,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     match action {
         "htmlfmt.beautify" => Ok(Value::String(beautify(&parsed.input)?)),
         "htmlfmt.minify" => Ok(Value::String(minify(&parsed.input)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

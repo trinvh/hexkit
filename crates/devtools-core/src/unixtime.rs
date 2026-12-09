@@ -76,7 +76,11 @@ pub fn convert_with_options(
         day_of_week: utc.strftime("%A").to_string(),
         relative: relative_to_now(timestamp),
         day_of_year: utc.day_of_year().to_string(),
-        week_of_year: utc.strftime("%V").to_string().trim_start_matches('0').to_string(),
+        week_of_year: utc
+            .strftime("%V")
+            .to_string()
+            .trim_start_matches('0')
+            .to_string(),
         is_leap_year: is_leap_year(year),
         rfc2822: utc.strftime("%a, %d %b %Y %H:%M:%S %z").to_string(),
         zoned,
@@ -234,7 +238,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
             parsed.timezone.as_deref(),
         )?)
         .map_err(|e| ToolError::other(e.to_string())),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -280,7 +286,10 @@ mod tests {
 
     #[test]
     fn rejects_unparseable_input() {
-        assert!(matches!(convert("not a date"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            convert("not a date"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 
     #[test]
@@ -371,7 +380,9 @@ mod tests {
     fn leaves_zoned_none_without_a_timezone() {
         assert_eq!(convert("1700000000").unwrap().zoned, None);
         assert_eq!(
-            convert_with_options("1700000000", "auto", Some("")).unwrap().zoned,
+            convert_with_options("1700000000", "auto", Some(""))
+                .unwrap()
+                .zoned,
             None
         );
     }
@@ -407,13 +418,18 @@ mod tests {
             serde_json::json!({ "input": "1700000000", "timezone": "America/New_York" }),
         )
         .unwrap();
-        assert!(out["zoned"].as_str().unwrap().starts_with("2023-11-14 17:13:20"));
+        assert!(out["zoned"]
+            .as_str()
+            .unwrap()
+            .starts_with("2023-11-14 17:13:20"));
     }
 
     #[test]
     fn auto_unit_matches_plain_convert() {
         assert_eq!(
-            convert_with_unit("1700000000", "auto").unwrap().epoch_seconds,
+            convert_with_unit("1700000000", "auto")
+                .unwrap()
+                .epoch_seconds,
             convert("1700000000").unwrap().epoch_seconds
         );
     }

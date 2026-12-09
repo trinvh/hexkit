@@ -19,7 +19,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
         serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     match action {
         "htmlmd.convert" => Ok(Value::String(to_markdown(&parsed.input))),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

@@ -56,7 +56,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     match action {
         "css.beautify" => Ok(Value::String(beautify(&p.input, &p.syntax)?)),
         "css.minify" => Ok(Value::String(minify(&p.input, &p.syntax)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -86,11 +88,17 @@ mod tests {
 
     #[test]
     fn minify_rejects_non_css_syntax() {
-        assert!(matches!(minify("a{}", "scss"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            minify("a{}", "scss"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 
     #[test]
     fn rejects_unknown_syntax() {
-        assert!(matches!(beautify("a{}", "stylus"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            beautify("a{}", "stylus"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 }

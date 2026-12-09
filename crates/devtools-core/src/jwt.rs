@@ -54,8 +54,8 @@ pub fn verify(token: &str, secret: &str) -> ToolResult<Verification> {
     // base64url(no-pad) HMAC of the signing input with the given hash.
     macro_rules! sign {
         ($hash:ty) => {{
-            let mut mac = <Hmac<$hash>>::new_from_slice(key)
-                .expect("HMAC accepts keys of any length");
+            let mut mac =
+                <Hmac<$hash>>::new_from_slice(key).expect("HMAC accepts keys of any length");
             Mac::update(&mut mac, signing_input.as_bytes());
             URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes())
         }};
@@ -89,7 +89,12 @@ pub fn verify(token: &str, secret: &str) -> ToolResult<Verification> {
 /// with any caller-provided `header` object (caller values win). Returns
 /// [`ToolError::InvalidInput`] for an unsupported algorithm or a non-object
 /// header.
-pub fn sign(payload: &Value, secret: &str, algorithm: &str, header: Option<&Value>) -> ToolResult<String> {
+pub fn sign(
+    payload: &Value,
+    secret: &str,
+    algorithm: &str,
+    header: Option<&Value>,
+) -> ToolResult<String> {
     // Build the header: defaults first, then merge in any provided fields.
     let mut header_obj = serde_json::Map::new();
     header_obj.insert("alg".to_string(), Value::String(algorithm.to_string()));
@@ -206,7 +211,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
             let token = sign(&p.payload, &p.secret, &p.algorithm, p.header.as_ref())?;
             serde_json::to_value(token).map_err(|e| ToolError::other(e.to_string()))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

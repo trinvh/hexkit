@@ -30,7 +30,11 @@ fn default_true() -> bool {
 
 impl Param {
     fn new(key: impl Into<String>, value: impl Into<String>) -> Self {
-        Self { key: key.into(), value: value.into(), enabled: true }
+        Self {
+            key: key.into(),
+            value: value.into(),
+            enabled: true,
+        }
     }
 }
 
@@ -43,7 +47,10 @@ pub enum Body {
     None,
     /// A raw payload (JSON, text, XML…) with an explicit content type.
     #[serde(rename_all = "camelCase")]
-    Raw { content: String, content_type: String },
+    Raw {
+        content: String,
+        content_type: String,
+    },
     /// `application/x-www-form-urlencoded` fields.
     Form { fields: Vec<Param> },
     /// `multipart/form-data` text fields (file parts are not supported yet).
@@ -128,7 +135,10 @@ pub fn build_wire(req: &HttpRequest) -> ToolResult<Wire> {
 
     let body = match &req.body {
         Body::None => None,
-        Body::Raw { content, content_type } => {
+        Body::Raw {
+            content,
+            content_type,
+        } => {
             if !content_type.is_empty() && !has_header(&req.headers, "content-type") {
                 headers.push(("Content-Type".to_string(), content_type.clone()));
             }
@@ -165,7 +175,12 @@ pub fn build_wire(req: &HttpRequest) -> ToolResult<Wire> {
         }
     };
 
-    Ok(Wire { method, url, headers, body })
+    Ok(Wire {
+        method,
+        url,
+        headers,
+        body,
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -248,7 +263,8 @@ pub fn from_curl(command: &str) -> ToolResult<HttpRequest> {
         }
     }
 
-    let raw_url = raw_url.ok_or_else(|| ToolError::invalid_input("no URL found in curl command"))?;
+    let raw_url =
+        raw_url.ok_or_else(|| ToolError::invalid_input("no URL found in curl command"))?;
 
     // Split the URL's own query string into editable params.
     let (base_url, mut query) = split_query(&raw_url);
@@ -264,14 +280,19 @@ pub fn from_curl(command: &str) -> ToolResult<HttpRequest> {
     }
 
     let body = if !form_fields.is_empty() {
-        Body::Multipart { fields: form_fields }
+        Body::Multipart {
+            fields: form_fields,
+        }
     } else if has_data && !get_with_data {
         let content_type = headers
             .iter()
             .find(|h| h.key.eq_ignore_ascii_case("content-type"))
             .map(|h| h.value.clone())
             .unwrap_or_default();
-        Body::Raw { content: joined_data, content_type }
+        Body::Raw {
+            content: joined_data,
+            content_type,
+        }
     } else {
         Body::None
     };
@@ -286,7 +307,13 @@ pub fn from_curl(command: &str) -> ToolResult<HttpRequest> {
         })
         .to_uppercase();
 
-    Ok(HttpRequest { method, url: base_url, query, headers, body })
+    Ok(HttpRequest {
+        method,
+        url: base_url,
+        query,
+        headers,
+        body,
+    })
 }
 
 /// Split `url` into its base and decoded query params (on the first `?`).
@@ -384,7 +411,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
                 .map_err(|e| ToolError::invalid_input(e.to_string()))?;
             Ok(Value::String(to_curl(&req)))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -405,7 +434,10 @@ mod tests {
     fn splits_url_query_into_params() {
         let req = from_curl("curl 'https://api.example.com/search?q=rust&page=2'").unwrap();
         assert_eq!(req.url, "https://api.example.com/search");
-        assert_eq!(req.query, vec![Param::new("q", "rust"), Param::new("page", "2")]);
+        assert_eq!(
+            req.query,
+            vec![Param::new("q", "rust"), Param::new("page", "2")]
+        );
     }
 
     #[test]
@@ -415,10 +447,16 @@ mod tests {
         )
         .unwrap();
         assert_eq!(req.method, "POST");
-        assert_eq!(req.headers, vec![Param::new("Content-Type", "application/json")]);
+        assert_eq!(
+            req.headers,
+            vec![Param::new("Content-Type", "application/json")]
+        );
         assert_eq!(
             req.body,
-            Body::Raw { content: r#"{"a":1}"#.to_string(), content_type: "application/json".into() }
+            Body::Raw {
+                content: r#"{"a":1}"#.to_string(),
+                content_type: "application/json".into()
+            }
         );
     }
 
@@ -431,7 +469,11 @@ mod tests {
     #[test]
     fn user_flag_becomes_basic_auth() {
         let req = from_curl("curl -u alice:secret https://api.example.com").unwrap();
-        let auth = req.headers.iter().find(|h| h.key == "Authorization").unwrap();
+        let auth = req
+            .headers
+            .iter()
+            .find(|h| h.key == "Authorization")
+            .unwrap();
         assert!(auth.value.starts_with("Basic "));
     }
 
@@ -440,7 +482,9 @@ mod tests {
         let req = from_curl("curl -F name=alice -F role=admin https://api.example.com").unwrap();
         assert_eq!(
             req.body,
-            Body::Multipart { fields: vec![Param::new("name", "alice"), Param::new("role", "admin")] }
+            Body::Multipart {
+                fields: vec![Param::new("name", "alice"), Param::new("role", "admin")]
+            }
         );
     }
 
@@ -449,12 +493,18 @@ mod tests {
         let req = from_curl("curl -G -d q=rust -d page=2 https://api.example.com/search").unwrap();
         assert_eq!(req.method, "GET");
         assert_eq!(req.body, Body::None);
-        assert_eq!(req.query, vec![Param::new("q", "rust"), Param::new("page", "2")]);
+        assert_eq!(
+            req.query,
+            vec![Param::new("q", "rust"), Param::new("page", "2")]
+        );
     }
 
     #[test]
     fn missing_url_is_invalid_input() {
-        assert!(matches!(from_curl("curl -X GET"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            from_curl("curl -X GET"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 
     #[test]
@@ -462,7 +512,14 @@ mod tests {
         let req = HttpRequest {
             method: "get".into(),
             url: "https://api.example.com/s".into(),
-            query: vec![Param::new("q", "a b"), Param { key: "skip".into(), value: "x".into(), enabled: false }],
+            query: vec![
+                Param::new("q", "a b"),
+                Param {
+                    key: "skip".into(),
+                    value: "x".into(),
+                    enabled: false,
+                },
+            ],
             headers: vec![],
             body: Body::None,
         };
@@ -479,7 +536,9 @@ mod tests {
             url: "https://x.com".into(),
             query: vec![],
             headers: vec![],
-            body: Body::Form { fields: vec![Param::new("a", "1"), Param::new("b", "2")] },
+            body: Body::Form {
+                fields: vec![Param::new("a", "1"), Param::new("b", "2")],
+            },
         };
         let wire = build_wire(&req).unwrap();
         assert!(wire
@@ -496,10 +555,17 @@ mod tests {
             url: "https://x.com".into(),
             query: vec![],
             headers: vec![Param::new("Content-Type", "application/json")],
-            body: Body::Raw { content: "{}".into(), content_type: "text/plain".into() },
+            body: Body::Raw {
+                content: "{}".into(),
+                content_type: "text/plain".into(),
+            },
         };
         let wire = build_wire(&req).unwrap();
-        let cts: Vec<_> = wire.headers.iter().filter(|(k, _)| k == "Content-Type").collect();
+        let cts: Vec<_> = wire
+            .headers
+            .iter()
+            .filter(|(k, _)| k == "Content-Type")
+            .collect();
         assert_eq!(cts.len(), 1, "should not duplicate Content-Type");
         assert_eq!(cts[0].1, "application/json");
     }
@@ -511,13 +577,17 @@ mod tests {
             url: "https://x.com".into(),
             query: vec![],
             headers: vec![],
-            body: Body::Multipart { fields: vec![Param::new("name", "alice")] },
+            body: Body::Multipart {
+                fields: vec![Param::new("name", "alice")],
+            },
         };
         let wire = build_wire(&req).unwrap();
         let body = String::from_utf8(wire.body.unwrap()).unwrap();
         assert!(body.contains("Content-Disposition: form-data; name=\"name\""));
         assert!(body.contains("alice"));
-        assert!(body.trim_end().ends_with(&format!("--{MULTIPART_BOUNDARY}--")));
+        assert!(body
+            .trim_end()
+            .ends_with(&format!("--{MULTIPART_BOUNDARY}--")));
     }
 
     #[test]

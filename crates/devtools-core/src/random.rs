@@ -32,7 +32,9 @@ pub fn generate(
         charset.push_str(SYMBOLS);
     }
     if charset.is_empty() {
-        return Err(ToolError::invalid_input("select at least one character set"));
+        return Err(ToolError::invalid_input(
+            "select at least one character set",
+        ));
     }
 
     let pool: Vec<char> = charset.chars().collect();
@@ -58,9 +60,15 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
         serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     match action {
         "random.generate" => Ok(Value::String(generate(
-            p.length, p.uppercase, p.lowercase, p.digits, p.symbols,
+            p.length,
+            p.uppercase,
+            p.lowercase,
+            p.digits,
+            p.symbols,
         )?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -93,6 +101,9 @@ mod tests {
     #[test]
     fn clamps_length() {
         assert_eq!(generate(0, true, false, false, false).unwrap().len(), 1);
-        assert_eq!(generate(5000, true, false, false, false).unwrap().len(), 1024);
+        assert_eq!(
+            generate(5000, true, false, false, false).unwrap().len(),
+            1024
+        );
     }
 }

@@ -52,7 +52,10 @@ mod tests {
 
     #[test]
     fn runs_a_deep_link_argument() {
-        assert_eq!(execute("hexkit://base64.encode?input=hi", None).unwrap(), "aGk=");
+        assert_eq!(
+            execute("hexkit://base64.encode?input=hi", None).unwrap(),
+            "aGk="
+        );
     }
 
     #[test]

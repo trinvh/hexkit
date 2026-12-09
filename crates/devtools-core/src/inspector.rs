@@ -35,10 +35,11 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     let parsed: OneInput =
         serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     match action {
-        "string.inspect" => {
-            serde_json::to_value(inspect(&parsed.input)).map_err(|e| ToolError::other(e.to_string()))
-        }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        "string.inspect" => serde_json::to_value(inspect(&parsed.input))
+            .map_err(|e| ToolError::other(e.to_string())),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

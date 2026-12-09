@@ -9,11 +9,11 @@ use crate::error::{ToolError, ToolResult};
 use crate::x509::{self, CertInfo};
 use p256::elliptic_curve::Generate;
 use p256::pkcs8::{EncodePrivateKey, LineEnding};
+use rand::RngExt;
 use rcgen::{
     BasicConstraints, CertificateParams, DnType, ExtendedKeyUsagePurpose, IsCa, KeyUsagePurpose,
     PublicKeyData, SerialNumber, SignatureAlgorithm, SigningKey,
 };
-use rand::RngExt;
 use rsa::pkcs1::EncodeRsaPublicKey;
 use serde::{Deserialize, Serialize};
 use signature::{SignatureEncoding, Signer};
@@ -101,7 +101,9 @@ pub fn generate(params: &GenerateParams) -> ToolResult<GeneratedCert> {
 
     let mut cert_params =
         CertificateParams::new(sans).map_err(|e| ToolError::invalid_input(e.to_string()))?;
-    cert_params.distinguished_name.push(DnType::CommonName, common_name);
+    cert_params
+        .distinguished_name
+        .push(DnType::CommonName, common_name);
     if !params.organization.trim().is_empty() {
         cert_params
             .distinguished_name
@@ -122,7 +124,9 @@ pub fn generate(params: &GenerateParams) -> ToolResult<GeneratedCert> {
     } else {
         cert_params.key_usages = vec![KeyUsagePurpose::DigitalSignature];
         if params.key == KeyAlgorithm::Rsa2048 {
-            cert_params.key_usages.push(KeyUsagePurpose::KeyEncipherment);
+            cert_params
+                .key_usages
+                .push(KeyUsagePurpose::KeyEncipherment);
         }
         cert_params.extended_key_usages = vec![
             ExtendedKeyUsagePurpose::ServerAuth,
@@ -172,13 +176,23 @@ impl Key {
         let key = match algorithm {
             KeyAlgorithm::EcdsaP256 => {
                 let secret = p256::ecdsa::SigningKey::generate_from_rng(&mut rng);
-                let public = secret.verifying_key().to_sec1_point(false).as_bytes().to_vec();
-                Key { secret: Secret::EcdsaP256(secret), public }
+                let public = secret
+                    .verifying_key()
+                    .to_sec1_point(false)
+                    .as_bytes()
+                    .to_vec();
+                Key {
+                    secret: Secret::EcdsaP256(secret),
+                    public,
+                }
             }
             KeyAlgorithm::Ed25519 => {
                 let secret = ed25519_dalek::SigningKey::generate(&mut rng);
                 let public = secret.verifying_key().to_bytes().to_vec();
-                Key { secret: Secret::Ed25519(secret), public }
+                Key {
+                    secret: Secret::Ed25519(secret),
+                    public,
+                }
             }
             KeyAlgorithm::Rsa2048 => {
                 let secret = rsa::PrivateKey::new(&mut rng, 2048)
@@ -188,7 +202,10 @@ impl Key {
                     .to_pkcs1_der()
                     .map_err(|e| ToolError::other(e.to_string()))?
                     .into_vec();
-                Key { secret: Secret::Rsa(Box::new(secret)), public }
+                Key {
+                    secret: Secret::Rsa(Box::new(secret)),
+                    public,
+                }
             }
         };
         Ok(key)
@@ -200,7 +217,8 @@ impl Key {
             Secret::Ed25519(key) => key.to_pkcs8_pem(LineEnding::LF),
             Secret::Rsa(key) => key.to_pkcs8_pem(LineEnding::LF),
         };
-        pem.map(|pem| pem.to_string()).map_err(|e| ToolError::other(e.to_string()))
+        pem.map(|pem| pem.to_string())
+            .map_err(|e| ToolError::other(e.to_string()))
     }
 }
 
@@ -273,7 +291,11 @@ mod tests {
     #[rstest]
     #[case::ecdsa(KeyAlgorithm::EcdsaP256, "1.2.840.10045.4.3.2", "ecdsa-with-SHA256")]
     #[case::ed25519(KeyAlgorithm::Ed25519, "1.3.101.112", "ed25519")]
-    #[case::rsa(KeyAlgorithm::Rsa2048, "1.2.840.113549.1.1.11", "sha256WithRSAEncryption")]
+    #[case::rsa(
+        KeyAlgorithm::Rsa2048,
+        "1.2.840.113549.1.1.11",
+        "sha256WithRSAEncryption"
+    )]
     fn generates_a_verifiable_self_signed_cert(
         #[case] key: KeyAlgorithm,
         #[case] sig_oid: &str,
@@ -298,7 +320,11 @@ mod tests {
 
     #[test]
     fn puts_dns_names_and_ips_in_the_san_extension() {
-        let out = generate(&params("dev", &["dev.test", "*.dev.test", "10.0.0.1", "::1"])).unwrap();
+        let out = generate(&params(
+            "dev",
+            &["dev.test", "*.dev.test", "10.0.0.1", "::1"],
+        ))
+        .unwrap();
         let sans = sans_of(&parse(&out.certificate));
         assert_eq!(sans, vec!["dev.test", "*.dev.test", "ip:4", "ip:16"]);
     }
@@ -369,15 +395,25 @@ mod tests {
 
     #[test]
     fn dispatch_routes_x509_generate_with_defaults() {
-        let out = x509::dispatch("x509.generate", serde_json::json!({ "common_name": "localhost" })).unwrap();
-        assert!(out["certificate"].as_str().unwrap().contains("BEGIN CERTIFICATE"));
+        let out = x509::dispatch(
+            "x509.generate",
+            serde_json::json!({ "common_name": "localhost" }),
+        )
+        .unwrap();
+        assert!(out["certificate"]
+            .as_str()
+            .unwrap()
+            .contains("BEGIN CERTIFICATE"));
         assert_eq!(out["info"]["signature_algorithm"], "1.2.840.10045.4.3.2");
     }
 
     #[test]
     fn dispatch_rejects_unknown_key_types() {
-        let err = x509::dispatch("x509.generate", serde_json::json!({ "common_name": "a", "key": "dsa" }))
-            .unwrap_err();
+        let err = x509::dispatch(
+            "x509.generate",
+            serde_json::json!({ "common_name": "a", "key": "dsa" }),
+        )
+        .unwrap_err();
         assert!(matches!(err, ToolError::InvalidInput(_)));
     }
 }

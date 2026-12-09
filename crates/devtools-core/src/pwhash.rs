@@ -90,8 +90,7 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
             let p: HashParams = serde_json::from_value(params)
                 .map_err(|e| ToolError::invalid_input(e.to_string()))?;
             let hash = hash(&p.algorithm, &p.password, p.cost)?;
-            serde_json::to_value(HashResult { hash })
-                .map_err(|e| ToolError::other(e.to_string()))
+            serde_json::to_value(HashResult { hash }).map_err(|e| ToolError::other(e.to_string()))
         }
         "pwhash.verify" => {
             let p: VerifyParams = serde_json::from_value(params)
@@ -100,7 +99,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
             serde_json::to_value(VerifyResult { valid })
                 .map_err(|e| ToolError::other(e.to_string()))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

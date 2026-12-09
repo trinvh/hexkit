@@ -19,8 +19,8 @@ pub struct ColorOut {
 
 /// Parse any CSS color (hex, rgb(), hsl(), named) and render it in every format.
 pub fn convert(input: &str) -> ToolResult<ColorOut> {
-    let color = csscolorparser::parse(input.trim())
-        .map_err(|e| ToolError::invalid_input(e.to_string()))?;
+    let color =
+        csscolorparser::parse(input.trim()).map_err(|e| ToolError::invalid_input(e.to_string()))?;
 
     let [r8, g8, b8, a8] = color.to_rgba8();
     // Normalize to 0..1 from the 8-bit channels so every format agrees with hex.
@@ -72,16 +72,15 @@ pub fn convert(input: &str) -> ToolResult<ColorOut> {
         rgb: format!("rgb({r8}, {g8}, {b8})"),
         rgba: format!("rgba({r8}, {g8}, {b8}, {})", trim(alpha)),
         hsl: format!("hsl({deg}, {}%, {}%)", pct(sat_l), pct(light)),
-        hsla: format!("hsla({deg}, {}%, {}%, {})", pct(sat_l), pct(light), trim(alpha)),
+        hsla: format!(
+            "hsla({deg}, {}%, {}%, {})",
+            pct(sat_l),
+            pct(light),
+            trim(alpha)
+        ),
         hsb: format!("hsb({deg}, {}%, {}%)", pct(sat_v), pct(max)),
         hwb: format!("hwb({deg} {}% {}%)", pct(white), pct(black)),
-        cmyk: format!(
-            "cmyk({}%, {}%, {}%, {}%)",
-            pct(c),
-            pct(m),
-            pct(y),
-            pct(k)
-        ),
+        cmyk: format!("cmyk({}%, {}%, {}%, {}%)", pct(c), pct(m), pct(y), pct(k)),
     })
 }
 
@@ -101,10 +100,11 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     let parsed: OneInput =
         serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     match action {
-        "color.convert" => {
-            serde_json::to_value(convert(&parsed.input)?).map_err(|e| ToolError::other(e.to_string()))
-        }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        "color.convert" => serde_json::to_value(convert(&parsed.input)?)
+            .map_err(|e| ToolError::other(e.to_string())),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -154,6 +154,9 @@ mod tests {
 
     #[test]
     fn rejects_invalid_color() {
-        assert!(matches!(convert("notacolor"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            convert("notacolor"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 }

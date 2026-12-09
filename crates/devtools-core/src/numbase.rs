@@ -17,7 +17,9 @@ pub struct Bases {
 /// [`ToolError::InvalidInput`] for empty or unparseable input.
 pub fn convert(input: &str, base: u32) -> ToolResult<Bases> {
     if !(2..=36).contains(&base) {
-        return Err(ToolError::invalid_input(format!("unsupported base: {base}")));
+        return Err(ToolError::invalid_input(format!(
+            "unsupported base: {base}"
+        )));
     }
     let trimmed = input.trim();
     if trimmed.is_empty() {
@@ -130,7 +132,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
             serde_json::to_value(all(&p.input, p.base, p.custom_base)?)
                 .map_err(|e| ToolError::other(e.to_string()))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -181,7 +185,10 @@ mod tests {
 
     #[test]
     fn rejects_invalid_digits_for_base() {
-        assert!(matches!(convert("xyz", 10), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            convert("xyz", 10),
+            Err(ToolError::InvalidInput(_))
+        ));
         assert!(matches!(convert("zz", 16), Err(ToolError::InvalidInput(_))));
         assert!(matches!(convert("2", 2), Err(ToolError::InvalidInput(_))));
     }

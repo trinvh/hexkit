@@ -29,8 +29,8 @@ pub fn read(image_base64: &str) -> ToolResult<String> {
     let bytes = ::base64::engine::general_purpose::STANDARD
         .decode(payload)
         .map_err(|e| ToolError::invalid_input(e.to_string()))?;
-    let image = image::load_from_memory(&bytes)
-        .map_err(|e| ToolError::invalid_input(e.to_string()))?;
+    let image =
+        image::load_from_memory(&bytes).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     let mut prepared = rqrr::PreparedImage::prepare(image.to_luma8());
     let grids = prepared.detect_grids();
     for grid in grids {
@@ -52,7 +52,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     match action {
         "qr.generate" => Ok(Value::String(generate_svg(&parsed.input)?)),
         "qr.read" => Ok(Value::String(read(&parsed.input)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -88,6 +90,9 @@ mod tests {
 
     #[test]
     fn rejects_invalid_image() {
-        assert!(matches!(read("@@@notbase64"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            read("@@@notbase64"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 }

@@ -305,14 +305,16 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
         #[serde(default)]
         encoding: Option<String>,
     }
-    let p: In = serde_json::from_value(params)
-        .map_err(|e| ToolError::invalid_input(e.to_string()))?;
+    let p: In =
+        serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     match action {
         "tlv.decode" => {
             let nodes = decode_with_encoding(&p.input, p.encoding.as_deref().unwrap_or("hex"))?;
             serde_json::to_value(nodes).map_err(|e| ToolError::other(e.to_string()))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -393,7 +395,10 @@ mod tests {
         assert_eq!(app_template.tag, "61");
         // 61 → [4F (AID), 50 (Label), 87 (Priority), 5F2D (Language)]
         assert_eq!(app_template.children.len(), 4);
-        assert_eq!(app_template.children[1].ascii.as_deref(), Some("Mastercard"));
+        assert_eq!(
+            app_template.children[1].ascii.as_deref(),
+            Some("Mastercard")
+        );
         assert_eq!(app_template.children[3].tag, "5F2D");
         assert_eq!(app_template.children[3].ascii.as_deref(), Some("en"));
     }

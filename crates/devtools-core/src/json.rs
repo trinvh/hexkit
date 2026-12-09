@@ -117,7 +117,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
             let p: QueryParams = from_params(params)?;
             Ok(Value::String(query(&p.input, &p.path, &p.indent)?))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -173,7 +175,10 @@ mod tests {
 
     #[test]
     fn ignores_surrounding_whitespace() {
-        assert_eq!(format("  \n {\"a\":1}\t ", "  ").unwrap(), "{\n  \"a\": 1\n}");
+        assert_eq!(
+            format("  \n {\"a\":1}\t ", "  ").unwrap(),
+            "{\n  \"a\": 1\n}"
+        );
     }
 
     #[test]
@@ -193,10 +198,7 @@ mod tests {
             format("   ", "  "),
             Err(ToolError::invalid_input("input is empty"))
         );
-        assert_eq!(
-            minify(""),
-            Err(ToolError::invalid_input("input is empty"))
-        );
+        assert_eq!(minify(""), Err(ToolError::invalid_input("input is empty")));
     }
 
     #[test]

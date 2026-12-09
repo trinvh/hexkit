@@ -153,7 +153,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
             let info = parse(&parsed.input)?;
             serde_json::to_value(info).map_err(|e| ToolError::invalid_input(e.to_string()))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -232,7 +234,10 @@ mod tests {
 
     #[test]
     fn rejects_malformed_input() {
-        assert!(matches!(parse("not-an-ip"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            parse("not-an-ip"),
+            Err(ToolError::InvalidInput(_))
+        ));
         assert!(matches!(
             parse("192.168.1.0/33"),
             Err(ToolError::InvalidInput(_))

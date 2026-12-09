@@ -16,7 +16,8 @@ fn is_separator(c: char) -> bool {
 /// byte (empty for continuous output).
 pub fn encode(input: &str, uppercase: bool, delimiter: &str) -> String {
     let bytes = input.as_bytes();
-    let mut out = String::with_capacity(bytes.len() * 2 + bytes.len().saturating_sub(1) * delimiter.len());
+    let mut out =
+        String::with_capacity(bytes.len() * 2 + bytes.len().saturating_sub(1) * delimiter.len());
     for (i, b) in bytes.iter().enumerate() {
         if i > 0 {
             out.push_str(delimiter);
@@ -42,7 +43,9 @@ pub fn decode(input: &str) -> ToolResult<String> {
         return Err(ToolError::invalid_input("input is empty"));
     }
     if !cleaned.len().is_multiple_of(2) {
-        return Err(ToolError::invalid_input("hex input must have an even length"));
+        return Err(ToolError::invalid_input(
+            "hex input must have an even length",
+        ));
     }
     let mut bytes = Vec::with_capacity(cleaned.len() / 2);
     let chars: Vec<char> = cleaned.chars().collect();
@@ -88,7 +91,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
                 .map_err(|e| ToolError::invalid_input(e.to_string()))?;
             Ok(Value::String(decode(&p.input)?))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

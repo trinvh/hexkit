@@ -19,7 +19,9 @@ pub fn compress(input: &str) -> ToolResult<String> {
     encoder
         .write_all(input.as_bytes())
         .map_err(|e| ToolError::other(e.to_string()))?;
-    let bytes = encoder.finish().map_err(|e| ToolError::other(e.to_string()))?;
+    let bytes = encoder
+        .finish()
+        .map_err(|e| ToolError::other(e.to_string()))?;
     Ok(STANDARD.encode(bytes))
 }
 
@@ -50,7 +52,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     match action {
         "gzip.compress" => Ok(Value::String(compress(&parsed.input)?)),
         "gzip.decompress" => Ok(Value::String(decompress(&parsed.input)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

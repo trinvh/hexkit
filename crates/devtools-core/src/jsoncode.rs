@@ -245,7 +245,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
         serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     match action {
         "jsoncode.generate" => Ok(Value::String(to_code(&p.input, &p.target)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -285,8 +287,12 @@ mod tests {
 
     #[test]
     fn each_language_renders() {
-        assert!(to_code(r#"{"a":1}"#, "rust").unwrap().contains("struct Root"));
-        assert!(to_code(r#"{"a":1}"#, "python").unwrap().contains("class Root"));
+        assert!(to_code(r#"{"a":1}"#, "rust")
+            .unwrap()
+            .contains("struct Root"));
+        assert!(to_code(r#"{"a":1}"#, "python")
+            .unwrap()
+            .contains("class Root"));
         assert!(to_code(r#"{"a":1}"#, "kotlin")
             .unwrap()
             .contains("data class Root"));
@@ -313,6 +319,9 @@ mod tests {
 
     #[test]
     fn rejects_invalid_json() {
-        assert!(matches!(to_code("not json", "go"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            to_code("not json", "go"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 }

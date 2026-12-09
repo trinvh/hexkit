@@ -130,7 +130,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
                 .map_err(|e| ToolError::invalid_input(e.to_string()))?;
             Ok(Value::String(decrypt(&p.input, &p.password)?))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

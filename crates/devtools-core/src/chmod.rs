@@ -218,7 +218,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     match action {
         "chmod.describe" => serde_json::to_value(describe(&parsed.input)?)
             .map_err(|e| ToolError::invalid_input(e.to_string())),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -297,8 +299,7 @@ mod tests {
 
     #[test]
     fn dispatch_describe_returns_object() {
-        let out =
-            dispatch("chmod.describe", serde_json::json!({ "input": "755" })).unwrap();
+        let out = dispatch("chmod.describe", serde_json::json!({ "input": "755" })).unwrap();
         assert_eq!(out["octal"], "0755");
         assert_eq!(out["symbolic"], "rwxr-xr-x");
         assert_eq!(out["owner"]["write"], true);
@@ -318,7 +319,10 @@ mod tests {
 
     #[test]
     fn rejects_bad_symbolic_length() {
-        assert!(matches!(describe("rwxr-xr"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            describe("rwxr-xr"),
+            Err(ToolError::InvalidInput(_))
+        ));
         assert!(matches!(
             describe("rwxr-xr-xx"),
             Err(ToolError::InvalidInput(_))
@@ -327,10 +331,19 @@ mod tests {
 
     #[test]
     fn rejects_bad_symbolic_chars() {
-        assert!(matches!(describe("zwxr-xr-x"), Err(ToolError::InvalidInput(_))));
-        assert!(matches!(describe("rzxr-xr-x"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            describe("zwxr-xr-x"),
+            Err(ToolError::InvalidInput(_))
+        ));
+        assert!(matches!(
+            describe("rzxr-xr-x"),
+            Err(ToolError::InvalidInput(_))
+        ));
         // sticky char in the owner slot is invalid
-        assert!(matches!(describe("rwtr-xr-x"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            describe("rwtr-xr-x"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 
     #[test]

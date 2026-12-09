@@ -6,8 +6,8 @@ use serde_json::Value;
 
 /// Convert YAML text to pretty-printed JSON.
 pub fn to_json(input: &str) -> ToolResult<String> {
-    let value: Value = serde_yaml_ng::from_str(input)
-        .map_err(|e| ToolError::invalid_input(e.to_string()))?;
+    let value: Value =
+        serde_yaml_ng::from_str(input).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     serde_json::to_string_pretty(&value).map_err(|e| ToolError::other(e.to_string()))
 }
 
@@ -29,7 +29,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     match action {
         "yaml.to_json" => Ok(Value::String(to_json(&parsed.input)?)),
         "yaml.from_json" => Ok(Value::String(from_json(&parsed.input)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -58,6 +60,9 @@ mod tests {
 
     #[test]
     fn rejects_invalid_json() {
-        assert!(matches!(from_json("{bad}"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            from_json("{bad}"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 }

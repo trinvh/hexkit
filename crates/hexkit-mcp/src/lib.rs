@@ -44,8 +44,7 @@ fn dispatch(action: &str, params: Value) -> CallToolResult {
     match devtools_core::run(action, params) {
         Ok(Value::String(text)) => CallToolResult::success(vec![Content::text(text)]),
         Ok(other) => {
-            let text =
-                serde_json::to_string_pretty(&other).unwrap_or_else(|_| other.to_string());
+            let text = serde_json::to_string_pretty(&other).unwrap_or_else(|_| other.to_string());
             CallToolResult::success(vec![Content::text(text)])
         }
         Err(err) => CallToolResult::error(vec![Content::text(err.to_string())]),
@@ -75,7 +74,10 @@ impl HexkitTools {
         description = "Verify a JWT's HMAC signature (HS256/384/512) against a shared secret. Returns validity and algorithm."
     )]
     fn jwt_verify(&self, Parameters(p): Parameters<JwtVerify>) -> CallToolResult {
-        dispatch("jwt.verify", json!({ "token": p.token, "secret": p.secret }))
+        dispatch(
+            "jwt.verify",
+            json!({ "token": p.token, "secret": p.secret }),
+        )
     }
 
     // ---- Hashing ----------------------------------------------------------

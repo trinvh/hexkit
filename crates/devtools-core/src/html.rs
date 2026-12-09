@@ -31,7 +31,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     match action {
         "html.encode" => Ok(Value::String(encode(&parsed.input))),
         "html.decode" => Ok(Value::String(decode(&parsed.input))),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

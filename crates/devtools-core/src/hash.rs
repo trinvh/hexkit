@@ -94,7 +94,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
                 .map_err(|e| ToolError::invalid_input(e.to_string()))?;
             Ok(Value::String(hmac(&p.algorithm, &p.key, &p.message)?))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

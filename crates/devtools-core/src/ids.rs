@@ -121,7 +121,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
                 .map_err(|e| ToolError::invalid_input(e.to_string()))?;
             serde_json::to_value(inspect(&p.value)?).map_err(|e| ToolError::other(e.to_string()))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -206,6 +208,9 @@ mod tests {
 
     #[test]
     fn rejects_garbage_on_inspect() {
-        assert!(matches!(inspect("not-an-id"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            inspect("not-an-id"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 }

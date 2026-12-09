@@ -64,7 +64,11 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
                 serde_json::from_value(params).map_err(invalid)?;
             serde_json::to_value(crate::x509gen::generate(&parsed)?)
         }
-        _ => return Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => {
+            return Err(ToolError::invalid_input(format!(
+                "unknown action: {action}"
+            )))
+        }
     };
     output.map_err(|e| ToolError::other(e.to_string()))
 }
@@ -85,6 +89,9 @@ mod tests {
 
     #[test]
     fn rejects_non_pem_input() {
-        assert!(matches!(decode("not a cert"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            decode("not a cert"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 }

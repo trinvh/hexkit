@@ -116,14 +116,13 @@ fn build_app_menu(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>
 
     // The "App Information…" item below already shows everything the system
     // About dialog would, so we omit `.about(...)` deliberately.
-    let install_cli = MenuItemBuilder::with_id("cli-install", "Install Command Line Tools…")
-        .build(app)?;
-    let cli_status = MenuItemBuilder::with_id("cli-status", "Command Line Tools Status…")
-        .build(app)?;
-    let check_update = MenuItemBuilder::with_id("app-check-update", "Check for Updates…")
-        .build(app)?;
-    let app_info = MenuItemBuilder::with_id("app-show-info", "App Information…")
-        .build(app)?;
+    let install_cli =
+        MenuItemBuilder::with_id("cli-install", "Install Command Line Tools…").build(app)?;
+    let cli_status =
+        MenuItemBuilder::with_id("cli-status", "Command Line Tools Status…").build(app)?;
+    let check_update =
+        MenuItemBuilder::with_id("app-check-update", "Check for Updates…").build(app)?;
+    let app_info = MenuItemBuilder::with_id("app-show-info", "App Information…").build(app)?;
 
     // View toggles. Start checked; the frontend re-syncs from persisted state
     // on launch. Accelerators mirror common editors (sidebar on Cmd/Ctrl+B).
@@ -218,19 +217,29 @@ fn set_view_menu_state(
     sidebar_visible: bool,
     header_visible: bool,
 ) -> Result<(), String> {
-    let Some(menu) = app.menu() else { return Ok(()) };
+    let Some(menu) = app.menu() else {
+        return Ok(());
+    };
     let items = menu.items().map_err(|e| e.to_string())?;
     for kind in items {
-        let Some(submenu) = kind.as_submenu() else { continue };
+        let Some(submenu) = kind.as_submenu() else {
+            continue;
+        };
         let sub_items = submenu.items().map_err(|e| e.to_string())?;
         for sub in sub_items {
-            let Some(check) = sub.as_check_menuitem() else { continue };
+            let Some(check) = sub.as_check_menuitem() else {
+                continue;
+            };
             match check.id().as_ref() {
                 "view-toggle-sidebar" => {
-                    check.set_checked(sidebar_visible).map_err(|e| e.to_string())?;
+                    check
+                        .set_checked(sidebar_visible)
+                        .map_err(|e| e.to_string())?;
                 }
                 "view-toggle-header" => {
-                    check.set_checked(header_visible).map_err(|e| e.to_string())?;
+                    check
+                        .set_checked(header_visible)
+                        .map_err(|e| e.to_string())?;
                 }
                 _ => {}
             }
@@ -247,7 +256,9 @@ fn set_view_menu_state(
 /// dialog button stay in sync ("Install…" vs "Uninstall…").
 #[tauri::command]
 fn set_cli_menu_label(app: tauri::AppHandle, label: String) -> Result<(), String> {
-    let Some(menu) = app.menu() else { return Ok(()) };
+    let Some(menu) = app.menu() else {
+        return Ok(());
+    };
     let items = menu.items().map_err(|e| e.to_string())?;
     for kind in items {
         if let Some(submenu) = kind.as_submenu() {

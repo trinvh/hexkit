@@ -149,7 +149,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
             let p: QueryParams = from_params(params)?;
             Ok(Value::String(query(&p.input, &p.xpath)?))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -175,7 +177,10 @@ mod tests {
 
     #[test]
     fn rejects_mismatched_tags() {
-        assert!(matches!(beautify("<a></b>"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            beautify("<a></b>"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 
     const DOC: &str = r#"<catalog><book id="bk101"><author>Gambardella</author><title>XML Guide</title></book><book id="bk102"><author>Ralls</author><title>Midnight</title></book></catalog>"#;

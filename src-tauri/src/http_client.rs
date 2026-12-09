@@ -50,11 +50,16 @@ pub async fn http_send(
         .map_err(|e| e.to_string())?
 }
 
-fn send_blocking(request: HttpRequest, timeout_ms: Option<u64>) -> Result<HttpSendResponse, String> {
+fn send_blocking(
+    request: HttpRequest,
+    timeout_ms: Option<u64>,
+) -> Result<HttpSendResponse, String> {
     let wire = build_wire(&request).map_err(|e| e.to_string())?;
 
     let agent = ureq::AgentBuilder::new()
-        .timeout(Duration::from_millis(timeout_ms.unwrap_or(DEFAULT_TIMEOUT_MS)))
+        .timeout(Duration::from_millis(
+            timeout_ms.unwrap_or(DEFAULT_TIMEOUT_MS),
+        ))
         .build();
 
     let mut req = agent.request(&wire.method, &wire.url);

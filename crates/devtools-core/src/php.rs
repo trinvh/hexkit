@@ -123,7 +123,9 @@ impl<'a> Parser<'a> {
                 self.expect(b':')?;
                 let digits = self.read_until(b';')?;
                 let n: f64 = digits.parse().map_err(|_| Self::err("invalid float"))?;
-                Ok(Number::from_f64(n).map(Value::Number).unwrap_or(Value::Null))
+                Ok(Number::from_f64(n)
+                    .map(Value::Number)
+                    .unwrap_or(Value::Null))
             }
             b's' => Ok(Value::String(self.parse_string()?)),
             b'a' => self.parse_array(),
@@ -199,7 +201,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     match action {
         "php.to_json" => Ok(Value::String(to_json(&parsed.input)?)),
         "php.from_json" => Ok(Value::String(from_json(&parsed.input)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -217,7 +221,10 @@ mod tests {
 
     #[test]
     fn serializes_array() {
-        assert_eq!(from_json("[1,2,3]").unwrap(), "a:3:{i:0;i:1;i:1;i:2;i:2;i:3;}");
+        assert_eq!(
+            from_json("[1,2,3]").unwrap(),
+            "a:3:{i:0;i:1;i:1;i:2;i:2;i:3;}"
+        );
     }
 
     #[test]
@@ -251,6 +258,9 @@ mod tests {
 
     #[test]
     fn rejects_garbage() {
-        assert!(matches!(to_json("not php"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            to_json("not php"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 }

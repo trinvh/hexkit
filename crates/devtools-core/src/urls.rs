@@ -93,7 +93,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
         "url.parse" => {
             serde_json::to_value(parse(&parsed.input)?).map_err(|e| ToolError::other(e.to_string()))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -143,8 +145,7 @@ mod tests {
 
     #[test]
     fn parses_full_url() {
-        let parsed =
-            parse("https://user:pass@example.com:8080/path/to?x=1&y=2#frag").unwrap();
+        let parsed = parse("https://user:pass@example.com:8080/path/to?x=1&y=2#frag").unwrap();
         assert_eq!(parsed.scheme, "https");
         assert_eq!(parsed.username, "user");
         assert_eq!(parsed.password, "pass");
@@ -156,8 +157,14 @@ mod tests {
         assert_eq!(
             parsed.query_params,
             vec![
-                QueryParam { key: "x".into(), value: "1".into() },
-                QueryParam { key: "y".into(), value: "2".into() },
+                QueryParam {
+                    key: "x".into(),
+                    value: "1".into()
+                },
+                QueryParam {
+                    key: "y".into(),
+                    value: "2".into()
+                },
             ]
         );
     }
@@ -171,6 +178,9 @@ mod tests {
 
     #[test]
     fn rejects_invalid_url() {
-        assert!(matches!(parse("not a url"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            parse("not a url"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 }

@@ -85,12 +85,15 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
     struct In {
         input: String,
     }
-    let p: In = serde_json::from_value(params)
-        .map_err(|e| ToolError::invalid_input(e.to_string()))?;
+    let p: In =
+        serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     match action {
-        "luhn.check" => serde_json::to_value(analyze(&p.input)?)
-            .map_err(|e| ToolError::other(e.to_string())),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        "luhn.check" => {
+            serde_json::to_value(analyze(&p.input)?).map_err(|e| ToolError::other(e.to_string()))
+        }
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

@@ -11,13 +11,6 @@ pub mod base58;
 pub mod base64;
 pub mod chmod;
 pub mod cidr;
-pub mod dockercompose;
-pub mod gzipcodec;
-#[cfg(feature = "full")]
-pub mod htmlmd;
-pub mod pwhash;
-pub mod toml_convert;
-pub mod totp;
 pub mod color;
 pub mod creditcard;
 pub mod cron;
@@ -27,13 +20,17 @@ pub mod csvjson;
 pub mod curlcode;
 pub mod deeplink;
 pub mod detect;
+pub mod dockercompose;
 mod error;
 pub mod escape;
+pub mod gzipcodec;
 pub mod hash;
 pub mod hex;
 pub mod html;
 #[cfg(feature = "full")]
 pub mod htmlfmt;
+#[cfg(feature = "full")]
+pub mod htmlmd;
 pub mod httpreq;
 pub mod ids;
 pub mod inspector;
@@ -51,6 +48,7 @@ pub mod numbase;
 #[cfg(feature = "full")]
 pub mod pgp;
 pub mod php;
+pub mod pwhash;
 #[cfg(feature = "full")]
 pub mod qr;
 pub mod random;
@@ -60,6 +58,8 @@ pub mod svg;
 pub mod textcase;
 pub mod textdiff;
 pub mod tlv;
+pub mod toml_convert;
+pub mod totp;
 pub mod unixtime;
 pub mod urls;
 pub mod x509;

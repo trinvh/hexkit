@@ -21,28 +21,52 @@ pub fn detect(input: &str) -> Option<Detection> {
         return None;
     }
     if is_jwt(trimmed) {
-        return Some(Detection { kind: "jwt".into(), mode: None });
+        return Some(Detection {
+            kind: "jwt".into(),
+            mode: None,
+        });
     }
     if is_json(trimmed) {
-        return Some(Detection { kind: "json".into(), mode: None });
+        return Some(Detection {
+            kind: "json".into(),
+            mode: None,
+        });
     }
     if is_xml(trimmed) {
-        return Some(Detection { kind: "xml".into(), mode: None });
+        return Some(Detection {
+            kind: "xml".into(),
+            mode: None,
+        });
     }
     if is_sql(trimmed) {
-        return Some(Detection { kind: "sql".into(), mode: None });
+        return Some(Detection {
+            kind: "sql".into(),
+            mode: None,
+        });
     }
     if is_css(trimmed) {
-        return Some(Detection { kind: "css".into(), mode: None });
+        return Some(Detection {
+            kind: "css".into(),
+            mode: None,
+        });
     }
     if is_url(trimmed) {
-        return Some(Detection { kind: "url".into(), mode: None });
+        return Some(Detection {
+            kind: "url".into(),
+            mode: None,
+        });
     }
     if is_uuid_or_ulid(trimmed) {
-        return Some(Detection { kind: "uuid".into(), mode: None });
+        return Some(Detection {
+            kind: "uuid".into(),
+            mode: None,
+        });
     }
     if is_unix_time(trimmed) {
-        return Some(Detection { kind: "unix_time".into(), mode: None });
+        return Some(Detection {
+            kind: "unix_time".into(),
+            mode: None,
+        });
     }
     if is_base64(trimmed) {
         return Some(Detection {
@@ -86,8 +110,7 @@ fn is_xml(s: &str) -> bool {
     loop {
         match reader.read_event_into(&mut buf) {
             Ok(quick_xml::events::Event::Eof) => return saw_element,
-            Ok(quick_xml::events::Event::Start(_))
-            | Ok(quick_xml::events::Event::Empty(_)) => {
+            Ok(quick_xml::events::Event::Start(_)) | Ok(quick_xml::events::Event::Empty(_)) => {
                 saw_element = true;
             }
             Ok(_) => {}
@@ -256,7 +279,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
         "detect.run" => {
             serde_json::to_value(detect(&parsed.input)).map_err(|e| ToolError::other(e.to_string()))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 

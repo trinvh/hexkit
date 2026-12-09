@@ -15,7 +15,13 @@ pub fn process(
 ) -> ToolResult<String> {
     let mut lines: Vec<String> = input
         .lines()
-        .map(|line| if trim { line.trim().to_string() } else { line.to_string() })
+        .map(|line| {
+            if trim {
+                line.trim().to_string()
+            } else {
+                line.to_string()
+            }
+        })
         .collect();
 
     if dedupe {
@@ -42,7 +48,11 @@ pub fn process(
                 lines.reverse();
             }
         }
-        other => return Err(ToolError::invalid_input(format!("unknown sort mode: {other}"))),
+        other => {
+            return Err(ToolError::invalid_input(format!(
+                "unknown sort mode: {other}"
+            )))
+        }
     }
 
     Ok(lines.join("\n"))
@@ -76,7 +86,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
             p.trim,
             p.case_insensitive,
         )?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -86,32 +98,50 @@ mod tests {
 
     #[test]
     fn sorts_ascending() {
-        assert_eq!(process("b\na\nc", "asc", false, false, false).unwrap(), "a\nb\nc");
+        assert_eq!(
+            process("b\na\nc", "asc", false, false, false).unwrap(),
+            "a\nb\nc"
+        );
     }
 
     #[test]
     fn sorts_descending() {
-        assert_eq!(process("a\nc\nb", "desc", false, false, false).unwrap(), "c\nb\na");
+        assert_eq!(
+            process("a\nc\nb", "desc", false, false, false).unwrap(),
+            "c\nb\na"
+        );
     }
 
     #[test]
     fn dedupes_preserving_order() {
-        assert_eq!(process("b\na\nb\na", "none", true, false, false).unwrap(), "b\na");
+        assert_eq!(
+            process("b\na\nb\na", "none", true, false, false).unwrap(),
+            "b\na"
+        );
     }
 
     #[test]
     fn trims_each_line() {
-        assert_eq!(process("  a  \n b ", "none", false, true, false).unwrap(), "a\nb");
+        assert_eq!(
+            process("  a  \n b ", "none", false, true, false).unwrap(),
+            "a\nb"
+        );
     }
 
     #[test]
     fn dedupe_is_case_insensitive_when_requested() {
-        assert_eq!(process("A\na\nB", "none", true, false, true).unwrap(), "A\nB");
+        assert_eq!(
+            process("A\na\nB", "none", true, false, true).unwrap(),
+            "A\nB"
+        );
     }
 
     #[test]
     fn sort_is_case_insensitive_when_requested() {
-        assert_eq!(process("b\nA\nc", "asc", false, false, true).unwrap(), "A\nb\nc");
+        assert_eq!(
+            process("b\nA\nc", "asc", false, false, true).unwrap(),
+            "A\nb\nc"
+        );
     }
 
     #[test]

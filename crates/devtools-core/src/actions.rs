@@ -105,7 +105,11 @@ mod tests {
 
     #[test]
     fn dispatches_json_format() {
-        let out = run("json.format", json!({ "input": "{\"a\":1}", "indent": "  " })).unwrap();
+        let out = run(
+            "json.format",
+            json!({ "input": "{\"a\":1}", "indent": "  " }),
+        )
+        .unwrap();
         assert_eq!(out, json!("{\n  \"a\": 1\n}"));
     }
 

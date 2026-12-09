@@ -65,8 +65,7 @@ mod tests {
 
     #[test]
     fn parses_numeric_params_as_numbers() {
-        let (action, params) =
-            parse_deep_link("hexkit://number.convert?input=ff&base=16").unwrap();
+        let (action, params) = parse_deep_link("hexkit://number.convert?input=ff&base=16").unwrap();
         assert_eq!(action, "number.convert");
         assert_eq!(params, json!({ "input": "ff", "base": 16 }));
     }

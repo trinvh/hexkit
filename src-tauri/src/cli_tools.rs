@@ -201,7 +201,9 @@ fn default_install_dir() -> PathBuf {
 }
 
 fn dir_on_path(dir: &Path) -> bool {
-    let Ok(canonical_dir) = std::fs::canonicalize(dir).or_else(|_| Ok::<_, std::io::Error>(dir.to_path_buf())) else {
+    let Ok(canonical_dir) =
+        std::fs::canonicalize(dir).or_else(|_| Ok::<_, std::io::Error>(dir.to_path_buf()))
+    else {
         return false;
     };
     let Some(path) = env::var_os("PATH") else {
@@ -223,9 +225,7 @@ fn path_export_hint(dir: &Path) -> String {
             "Add {dir_str} to your PATH (Settings → System → About → Advanced system settings → Environment Variables)."
         )
     } else {
-        format!(
-            "Add to your shell profile (~/.zshrc, ~/.bashrc):\nexport PATH=\"{dir_str}:$PATH\""
-        )
+        format!("Add to your shell profile (~/.zshrc, ~/.bashrc):\nexport PATH=\"{dir_str}:$PATH\"")
     }
 }
 
@@ -341,9 +341,15 @@ mod tests {
 
     #[test]
     fn parses_versioned_output() {
-        assert_eq!(parse_version_string("hexkit 1.2.3").as_deref(), Some("1.2.3"));
+        assert_eq!(
+            parse_version_string("hexkit 1.2.3").as_deref(),
+            Some("1.2.3")
+        );
         assert_eq!(parse_version_string("0.1.0").as_deref(), Some("0.1.0"));
-        assert_eq!(parse_version_string("v0.2.1-beta").as_deref(), Some("0.2.1"));
+        assert_eq!(
+            parse_version_string("v0.2.1-beta").as_deref(),
+            Some("0.2.1")
+        );
     }
 
     #[test]

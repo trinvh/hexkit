@@ -38,7 +38,10 @@ fn parse_curl(command: &str) -> ToolResult<Request> {
             }
             "-u" | "--user" => {
                 if let Some(user) = iter.next() {
-                    headers.push(("Authorization".to_string(), format!("Basic {}", crate::base64::encode(user))));
+                    headers.push((
+                        "Authorization".to_string(),
+                        format!("Basic {}", crate::base64::encode(user)),
+                    ));
                 }
             }
             flag if flag.starts_with('-') => {}
@@ -52,9 +55,20 @@ fn parse_curl(command: &str) -> ToolResult<Request> {
 
     let url = url.ok_or_else(|| ToolError::invalid_input("no URL found in curl command"))?;
     let method = method
-        .unwrap_or_else(|| if body.is_some() { "POST".to_string() } else { "GET".to_string() })
+        .unwrap_or_else(|| {
+            if body.is_some() {
+                "POST".to_string()
+            } else {
+                "GET".to_string()
+            }
+        })
         .to_uppercase();
-    Ok(Request { url, method, headers, body })
+    Ok(Request {
+        url,
+        method,
+        headers,
+        body,
+    })
 }
 
 fn to_js(req: &Request) -> String {
@@ -161,7 +175,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
         serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     match action {
         "curl.to_code" => Ok(Value::String(to_code(&p.command, &p.target)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -191,9 +207,15 @@ mod tests {
 
     #[test]
     fn generates_each_language() {
-        assert!(to_code("curl https://x.com", "go").unwrap().contains("http.NewRequest"));
-        assert!(to_code("curl https://x.com", "php").unwrap().contains("curl_init"));
-        assert!(to_code("curl https://x.com", "rust").unwrap().contains("reqwest"));
+        assert!(to_code("curl https://x.com", "go")
+            .unwrap()
+            .contains("http.NewRequest"));
+        assert!(to_code("curl https://x.com", "php")
+            .unwrap()
+            .contains("curl_init"));
+        assert!(to_code("curl https://x.com", "rust")
+            .unwrap()
+            .contains("reqwest"));
     }
 
     #[test]
@@ -206,6 +228,9 @@ mod tests {
 
     #[test]
     fn rejects_missing_url() {
-        assert!(matches!(to_code("curl -X GET", "js"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            to_code("curl -X GET", "js"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 }

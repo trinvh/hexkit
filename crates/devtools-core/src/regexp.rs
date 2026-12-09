@@ -54,12 +54,7 @@ pub fn test(pattern: &str, text: &str, flags: &str) -> ToolResult<RegexResult> {
 /// Replace every match of `pattern` in `text` with `replacement`. The
 /// replacement supports `$1` / `${name}` group references and `$0` for the
 /// whole match.
-pub fn replace(
-    pattern: &str,
-    text: &str,
-    flags: &str,
-    replacement: &str,
-) -> ToolResult<String> {
+pub fn replace(pattern: &str, text: &str, flags: &str, replacement: &str) -> ToolResult<String> {
     let re = compile(pattern, flags)?;
     Ok(re.replace_all(text, replacement).into_owned())
 }
@@ -99,7 +94,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
                 &p.replacement,
             )?))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -134,7 +131,10 @@ mod tests {
 
     #[test]
     fn rejects_invalid_pattern() {
-        assert!(matches!(test("(", "x", ""), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            test("(", "x", ""),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 
     #[test]

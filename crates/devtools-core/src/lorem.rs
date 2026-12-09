@@ -30,7 +30,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
         serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     match action {
         "lorem.generate" => Ok(Value::String(generate(&p.kind, p.count)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -40,10 +42,7 @@ mod tests {
 
     #[test]
     fn generates_requested_word_count() {
-        assert_eq!(
-            generate("words", 5).unwrap().split_whitespace().count(),
-            5
-        );
+        assert_eq!(generate("words", 5).unwrap().split_whitespace().count(), 5);
     }
 
     #[test]

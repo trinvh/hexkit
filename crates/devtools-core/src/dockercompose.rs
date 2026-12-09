@@ -108,7 +108,8 @@ fn parse_run(command: &str) -> ToolResult<Service> {
         }
     }
 
-    let image = image.ok_or_else(|| ToolError::invalid_input("no image found in docker run command"))?;
+    let image =
+        image.ok_or_else(|| ToolError::invalid_input("no image found in docker run command"))?;
     let name = name.unwrap_or_else(|| service_name_from_image(&image));
     Ok(Service {
         name,
@@ -202,7 +203,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
         serde_json::from_value(params).map_err(|e| ToolError::invalid_input(e.to_string()))?;
     match action {
         "dockerc.to_compose" => Ok(Value::String(to_compose(&p.input)?)),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -244,7 +247,8 @@ mod tests {
 
     #[test]
     fn supports_equals_flag_form() {
-        let out = to_compose("docker run --name=db --restart=always --workdir=/srv postgres").unwrap();
+        let out =
+            to_compose("docker run --name=db --restart=always --workdir=/srv postgres").unwrap();
         assert!(out.contains("  db:\n"));
         assert!(out.contains("    restart: always\n"));
         assert!(out.contains("    working_dir: /srv\n"));
@@ -277,7 +281,10 @@ mod tests {
             serde_json::json!({ "input": "docker run nginx" }),
         )
         .unwrap();
-        assert_eq!(out, Value::String("services:\n  nginx:\n    image: nginx\n".to_string()));
+        assert_eq!(
+            out,
+            Value::String("services:\n  nginx:\n    image: nginx\n".to_string())
+        );
     }
 
     #[test]

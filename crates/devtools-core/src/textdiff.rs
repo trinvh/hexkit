@@ -14,12 +14,7 @@ pub struct DiffLine {
 
 /// Diff `old` vs `new` after normalizing each side as `format`
 /// (`"text"`, `"json"`, or `"xml"`). For JSON, `sort` sorts object keys.
-pub fn diff_with(
-    old: &str,
-    new: &str,
-    format: &str,
-    sort: bool,
-) -> ToolResult<Vec<DiffLine>> {
+pub fn diff_with(old: &str, new: &str, format: &str, sort: bool) -> ToolResult<Vec<DiffLine>> {
     let old_norm = normalize(old, format, sort, "Left")?;
     let new_norm = normalize(new, format, sort, "Right")?;
     Ok(diff(&old_norm, &new_norm))
@@ -85,7 +80,9 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
             parsed.sort,
         )?)
         .map_err(|e| ToolError::other(e.to_string())),
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
@@ -129,15 +126,13 @@ mod tests {
 
     #[test]
     fn json_sort_makes_reordered_objects_equal() {
-        let lines =
-            diff_with(r#"{"b":1,"a":2}"#, r#"{"a":2,"b":1}"#, "json", true).unwrap();
+        let lines = diff_with(r#"{"b":1,"a":2}"#, r#"{"a":2,"b":1}"#, "json", true).unwrap();
         assert!(lines.iter().all(|l| l.tag == "equal"));
     }
 
     #[test]
     fn json_without_sort_keeps_order_differences() {
-        let lines =
-            diff_with(r#"{"b":1,"a":2}"#, r#"{"a":2,"b":1}"#, "json", false).unwrap();
+        let lines = diff_with(r#"{"b":1,"a":2}"#, r#"{"a":2,"b":1}"#, "json", false).unwrap();
         assert!(lines.iter().any(|l| l.tag != "equal"));
     }
 
@@ -149,8 +144,7 @@ mod tests {
 
     #[test]
     fn xml_normalizes_before_diffing() {
-        let lines =
-            diff_with("<a><b>1</b></a>", "<a>\n  <b>1</b>\n</a>", "xml", false).unwrap();
+        let lines = diff_with("<a><b>1</b></a>", "<a>\n  <b>1</b>\n</a>", "xml", false).unwrap();
         assert!(lines.iter().all(|l| l.tag == "equal"));
     }
 
