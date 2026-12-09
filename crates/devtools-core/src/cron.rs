@@ -1,7 +1,7 @@
 //! Cron expression parsing, description, field breakdown, and next-run computation.
 
 use crate::error::{ToolError, ToolResult};
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use saffron::Cron;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -22,27 +22,50 @@ pub struct CronInfo {
 }
 
 const MONTHS: [&str; 12] = [
-    "January", "February", "March", "April", "May", "June", "July", "August",
-    "September", "October", "November", "December",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
 ];
 const DAYS: [&str; 7] = [
-    "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
 ];
 
 /// Parse a 5-field cron expression and compute its description, field
 /// breakdown, and next 5 run times.
 pub fn parse(expr: &str) -> ToolResult<CronInfo> {
-    let cron: Cron = expr
-        .trim()
-        .parse()
-        .map_err(|_| ToolError::invalid_input("invalid cron expression"))?;
+    parse_at(expr, Utc::now())
+}
 
+fn parse_at(expr: &str, now: DateTime<Utc>) -> ToolResult<CronInfo> {
+    let invalid = || ToolError::invalid_input("invalid cron expression");
     let fields: Vec<&str> = expr.split_whitespace().collect();
     let [min, hour, dom, mon, dow] = <[&str; 5]>::try_from(fields.as_slice())
         .map_err(|_| ToolError::invalid_input("a cron expression needs 5 fields"))?;
 
+    let cron: Cron = format!(
+        "{min} {hour} {dom} {mon} {}",
+        saffron_weekdays(dow).ok_or_else(invalid)?
+    )
+    .parse()
+    .map_err(|_| invalid())?;
+
     let mut next_runs = Vec::new();
-    let mut from = Utc::now();
+    let mut from = now;
     for _ in 0..5 {
         match cron.next_after(from) {
             Some(next) => {
@@ -59,7 +82,7 @@ pub fn parse(expr: &str) -> ToolResult<CronInfo> {
         hours: format_field(hour, 0, 23, FieldStyle::Hour),
         day_of_month: format_field(dom, 1, 31, FieldStyle::Number),
         months: format_field(mon, 1, 12, FieldStyle::Month),
-        day_of_week: format_field(dow, 0, 6, FieldStyle::Weekday),
+        day_of_week: format_weekdays(dow),
         next_runs,
     })
 }
@@ -86,6 +109,48 @@ fn format_field(field: &str, min: u32, max: u32, style: FieldStyle) -> String {
         // Names (MON-FRI) or other forms we don't expand: show as written.
         None => field.to_string(),
     }
+}
+
+fn format_weekdays(field: &str) -> String {
+    if field == "*" {
+        return "(All)".to_string();
+    }
+    match weekday_values(field) {
+        Some(days) => days
+            .iter()
+            .map(|&v| render_value(v, FieldStyle::Weekday))
+            .collect::<Vec<_>>()
+            .join(", "),
+        None => field.to_string(),
+    }
+}
+
+/// Expand a standard day-of-week field (0-7, 0 and 7 both Sunday, or SUN-SAT
+/// names) into its sorted, de-duplicated days 0-6.
+fn weekday_values(field: &str) -> Option<Vec<u32>> {
+    let mut numeric = field.to_ascii_uppercase();
+    for (i, day) in DAYS.iter().enumerate() {
+        numeric = numeric.replace(&day[..3].to_ascii_uppercase(), &i.to_string());
+    }
+    let days: BTreeSet<u32> = expand(&numeric, 0, 7)?.into_iter().map(|v| v % 7).collect();
+    Some(days.into_iter().collect())
+}
+
+/// saffron numbers weekdays Quartz-style (1 = Sunday ... 7 = Saturday) and
+/// rejects 0, so the standard field is rewritten as an explicit list in its
+/// numbering. `*` stays `*` so saffron still ORs day-of-month with day-of-week
+/// only when both are restricted.
+fn saffron_weekdays(field: &str) -> Option<String> {
+    if field == "*" {
+        return Some(field.to_string());
+    }
+    let days = weekday_values(field)?;
+    Some(
+        days.iter()
+            .map(|d| (d + 1).to_string())
+            .collect::<Vec<_>>()
+            .join(","),
+    )
 }
 
 fn render_value(v: u32, style: FieldStyle) -> String {
@@ -152,15 +217,9 @@ fn describe(min: &str, hour: &str, dom: &str, mon: &str, dow: &str) -> String {
         text.push_str(&format!(" on day {dom} of the month"));
     }
     if dow != "*" {
-        if let Some(values) = expand(dow, 0, 6) {
-            let names: Vec<String> = values
-                .iter()
-                .map(|&v| render_value(v, FieldStyle::Weekday))
-                .collect();
-            text.push_str(&format!(" on {}", names.join(", ")));
-        } else {
-            text.push_str(&format!(" on {dow}"));
-        }
+        // Standard cron runs when EITHER day field matches if both are set.
+        let joiner = if dom == "*" { "" } else { " or" };
+        text.push_str(&format!("{joiner} on {}", format_weekdays(dow)));
     }
     if mon != "*" {
         if let Some(values) = expand(mon, 1, 12) {
@@ -215,13 +274,111 @@ pub fn dispatch(action: &str, params: Value) -> ToolResult<Value> {
         "cron.parse" => {
             serde_json::to_value(parse(&parsed.input)?).map_err(|e| ToolError::other(e.to_string()))
         }
-        _ => Err(ToolError::invalid_input(format!("unknown action: {action}"))),
+        _ => Err(ToolError::invalid_input(format!(
+            "unknown action: {action}"
+        ))),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use chrono::{Datelike, TimeZone, Weekday};
+    use rstest::rstest;
+
+    /// Wednesday 2026-12-09 00:00 UTC.
+    fn wednesday() -> DateTime<Utc> {
+        Utc.with_ymd_and_hms(2026, 12, 9, 0, 0, 0).unwrap()
+    }
+
+    fn run_weekdays(info: &CronInfo) -> BTreeSet<String> {
+        info.next_runs
+            .iter()
+            .map(|r| {
+                let day = DateTime::parse_from_rfc3339(r).unwrap().weekday();
+                DAYS[day.num_days_from_sunday() as usize].to_string()
+            })
+            .collect()
+    }
+
+    #[rstest]
+    #[case::sunday_zero("0", &["Sunday"])]
+    #[case::monday("1", &["Monday"])]
+    #[case::tuesday("2", &["Tuesday"])]
+    #[case::wednesday("3", &["Wednesday"])]
+    #[case::thursday("4", &["Thursday"])]
+    #[case::friday("5", &["Friday"])]
+    #[case::saturday("6", &["Saturday"])]
+    #[case::sunday_seven("7", &["Sunday"])]
+    #[case::name_sun("SUN", &["Sunday"])]
+    #[case::name_mon("MON", &["Monday"])]
+    #[case::name_lowercase("tue", &["Tuesday"])]
+    #[case::name_sat("SAT", &["Saturday"])]
+    #[case::range("1-5", &["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"])]
+    #[case::list("1,3,5", &["Monday", "Wednesday", "Friday"])]
+    #[case::name_range("MON-FRI", &["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"])]
+    #[case::range_to_seven("5-7", &["Friday", "Saturday", "Sunday"])]
+    #[case::step("*/2", &["Sunday", "Tuesday", "Thursday", "Saturday"])]
+    #[case::range_step("1-5/2", &["Monday", "Wednesday", "Friday"])]
+    fn day_of_week_runs_match_description(#[case] dow: &str, #[case] days: &[&str]) {
+        let info = parse_at(&format!("30 12 * * {dow}"), wednesday()).unwrap();
+        let expected: BTreeSet<String> = days.iter().map(|d| d.to_string()).collect();
+        let listed: BTreeSet<String> = info.day_of_week.split(", ").map(String::from).collect();
+
+        assert_eq!(
+            run_weekdays(&info),
+            expected,
+            "next_runs for {dow}: {:?}",
+            info.next_runs
+        );
+        assert_eq!(listed, expected, "day_of_week for {dow}");
+        for day in days {
+            assert!(
+                info.description.contains(day),
+                "{dow}: {}",
+                info.description
+            );
+        }
+    }
+
+    #[test]
+    fn monday_at_half_past_twelve() {
+        let info = parse_at("30 12 * * 1", wednesday()).unwrap();
+        assert_eq!(info.description, "At 12:30 on Monday");
+        assert_eq!(info.next_runs[0], "2026-12-14T12:30:00+00:00");
+        assert!(info
+            .next_runs
+            .iter()
+            .all(|r| { DateTime::parse_from_rfc3339(r).unwrap().weekday() == Weekday::Mon }));
+    }
+
+    #[test]
+    fn day_of_month_and_day_of_week_are_ored() {
+        // The 13th is a Sunday; Mondays fall on the 14th, 21st, 28th and Jan 4th.
+        let info = parse_at("0 0 13 * 1", wednesday()).unwrap();
+        assert_eq!(
+            info.next_runs,
+            [
+                "2026-12-13T00:00:00+00:00",
+                "2026-12-14T00:00:00+00:00",
+                "2026-12-21T00:00:00+00:00",
+                "2026-12-28T00:00:00+00:00",
+                "2027-01-04T00:00:00+00:00",
+            ]
+        );
+        assert_eq!(
+            info.description,
+            "At 00:00 on day 13 of the month or on Monday"
+        );
+    }
+
+    #[test]
+    fn rejects_out_of_range_day_of_week() {
+        assert!(matches!(
+            parse("0 0 * * 8"),
+            Err(ToolError::InvalidInput(_))
+        ));
+    }
 
     #[test]
     fn computes_upcoming_runs_for_daily() {
@@ -239,7 +396,10 @@ mod tests {
 
     #[test]
     fn rejects_invalid_expression() {
-        assert!(matches!(parse("not a cron"), Err(ToolError::InvalidInput(_))));
+        assert!(matches!(
+            parse("not a cron"),
+            Err(ToolError::InvalidInput(_))
+        ));
     }
 
     #[test]
